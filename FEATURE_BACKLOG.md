@@ -54,6 +54,7 @@ Priorités : **P0** indispensable au lancement · **P1** important · **P2** con
 | 2026-11-24 | Étape 1 développée : espace patiente et back-office réels (`espace/`) | Next.js 16 + PostgreSQL ; invitation par email (7 jours), mot de passe oublié, double authentification obligatoire de Manon (QR code, code à usage unique), sessions en cookie sécurisé, verrouillage après 5 échecs, journal des actions ; offres et matrice d'accès modifiables, `minPlan` ; recettes (aperçu de 3, portions, favoris, filtres, publication programmée), liste de courses additionnée, articles, fiches PDF, « Mes offres » ; back-office : À traiter, patientes (création, offre, rendez-vous, suspension), recettes, articles, fiches, réglages ; parcours testé (`npm run check:espace`) |
 | 2026-11-24 | Audit juridique et textes légaux | Agent juridique permanent (`.claude/agents/juriste.md`) ; `legal/` : audit, mentions légales, confidentialité (site, espace), conditions d'utilisation, CGV, consentement de l'étape 2, registre, liste de contrôle ; dans l'espace : pages `/conditions`, `/mentions-legales`, `/confidentialite`, version et date d'acceptation enregistrées, suppressions automatiques aux durées annoncées |
 | 2026-11-24 | Comparatif des hébergeurs HDS | `references/hebergement-hds-2026-11-24.md` : liste officielle de l'ANS, prix, offres gratuites (aucune conforme), 3 emails de devis prêts |
+| 2026-12-07 | Prêt pour Scalingo | `Procfile`, migrations automatiques, site vitrine servi par l'application à l'adresse racine (« Mon espace » → connexion), branche `production` publiée par `tools/publier-production.sh` (application seule, construction vérifiée) |
 
 ## En cours
 
@@ -86,7 +87,7 @@ Code livré le 2026-11-24 (`espace/`, voir « Livré »). Reste pour la mise en 
 
 | Priorité | Fonctionnalité | Dépend de |
 | --- | --- | --- |
-| P0 | Choisir entre : espace propre chez Scalingo (34,40 € HT/mois, confirmé), logiciel pour diététiciens déjà hébergé HDS (Nutriclo ou NutriNovia, ~29 €/mois) ou espace sans compte (0 €) ; Clever Cloud écarté (~216 € HT/mois) ; comparatif § 8 | Romain, Manon |
+| P0 | Ouvrir le compte Scalingo au nom de Manon et créer l'application (pas à pas dans `espace/README.md`) ; hébergement choisi le 2026-12-07 (Scalingo, 34,40 € HT/mois) ; fichiers de déploiement et branche `production` prêts | Manon, après les textes juridiques complétés |
 | P0 | Compléter les `[crochets]` des textes de `legal/` (adresse, RPPS ou ADELI, SIRET, médiateur, hébergeur), puis relecture par un avocat en droit de la santé ou l'AFDN (liste dans `legal/AUDIT.md`) | Manon, avocat |
 | P0 | Confirmer l'adresse du cabinet affichée sur le site (« Les Jardins de la Closeraie, 137 rue des Oliviers ») : aucune source dans le dépôt | Manon |
 | P0 | Corriger les constats « Bloquant » du site relevés dans `legal/AUDIT.md` (promesses de fonctions pas encore en ligne, prix TTC, photos de personnes, pages légales) | Étape 0 |

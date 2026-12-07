@@ -7,3 +7,9 @@ dist/
 !.env.example
 .next/
 *.tsbuildinfo
+
+# Copies du site vitrine (espace/scripts/sync-site.mjs)
+espace/public/index.html
+espace/public/assiette.html
+espace/public/img/
+espace/public/data/

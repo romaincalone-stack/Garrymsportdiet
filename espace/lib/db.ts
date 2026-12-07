@@ -3,7 +3,7 @@ import pg from "pg";
 
 // Une seule connexion partagée par processus (y compris entre les rechargements à chaud en développement).
 const g = globalThis as unknown as { __gmPool?: pg.Pool };
-export const pool = g.__gmPool ?? new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
+export const pool = g.__gmPool ?? new pg.Pool({ connectionString: process.env.DATABASE_URL ?? process.env.SCALINGO_POSTGRESQL_URL, max: 5 });
 if (process.env.NODE_ENV !== "production") g.__gmPool = pool;
 
 export async function q<T extends pg.QueryResultRow = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {

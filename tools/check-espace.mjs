@@ -40,8 +40,15 @@ const watch = (page, who) => {
 };
 const PASS = "Une phrase facile 2026";
 try {
+  // ---------- Site vitrine servi par l'application ----------
+  const home = await fetch(BASE + "/"), homeHtml = await home.text();
+  check(home.status === 200 && homeHtml.includes("GM Sport") && homeHtml.includes("Tester mon alimentation"), "site vitrine à l'adresse racine");
+  check((await fetch(BASE + "/assiette.html")).status === 200 && (await fetch(BASE + "/img/logo.png")).status === 200, "Mon assiette et images du site servis");
   // ---------- Manon : activation, double authentification obligatoire ----------
   const admin = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage(); watch(admin, "admin");
+  await admin.goto(BASE + "/");
+  await admin.locator("#espace").click(); await admin.waitForURL("**/connexion");
+  check(true, "bouton « Mon espace » du site → page de connexion");
   await admin.goto(BASE + "/admin");
   check(admin.url().endsWith("/connexion"), "back-office protégé sans session");
   await admin.goto(adminLink);

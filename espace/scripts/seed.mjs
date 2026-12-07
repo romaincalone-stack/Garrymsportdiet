@@ -11,7 +11,7 @@ import pg from "pg";
 
 const DEMO = process.argv.includes("--demo");
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const db = new pg.Client({ connectionString: process.env.DATABASE_URL ?? process.env.SCALINGO_POSTGRESQL_URL });
 await db.connect();
 const q = (sql, params = []) => db.query(sql, params);
 

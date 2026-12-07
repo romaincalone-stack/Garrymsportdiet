@@ -53,7 +53,27 @@ Règles de code : chaque page et chaque action serveur vérifie la session elle-
 
 Perte du téléphone de Manon : sur la base, `update profiles set totp_enabled = false, totp_secret_enc = null, totp_last_step = null where role = 'admin';` puis supprimer ses sessions (`delete from sessions where user_id = …`). Elle reconfigure la double authentification à la connexion suivante. À faire par la personne qui gère le déploiement, après avoir vérifié l'identité de Manon.
 
-## Mise en ligne (quand le contrat HDS est signé)
+## Mise en ligne chez Scalingo (solution choisie le 2026-12-07)
+
+Ne pas ouvrir aux vraies patientes avant : politique de confidentialité et mentions complétées (les `[crochets]`), numéro ADELI ou RPPS saisi dans Réglages, relecture juridique (`legal/AUDIT.md`).
+
+**Ce qui part en ligne** : la branche `production`, construite par `tools/publier-production.sh` depuis `main`. Elle contient seulement l'application (ce dossier, à la racine de la branche), le site vitrine copié dans `public/` (servi à l'adresse racine, « Mon espace » mène à `/connexion`) et les textes juridiques. Le prototype, les outils et les références restent hors ligne.
+
+**Fichiers de déploiement** : `Procfile` (`web: npm start` ; `postdeploy: npm run db:migrate`, les migrations s'appliquent à chaque mise à jour), `engines.node` 22 dans `package.json`, adresse de la base lue dans `DATABASE_URL` ou, à défaut, `SCALINGO_POSTGRESQL_URL` (fournie par Scalingo).
+
+**Création (une fois, par Manon, environ 20 minutes)** :
+1. Compte Scalingo au nom de Manon, option HDS cochée.
+2. Application dans la région `osc-fr1` (Paris), option HDS à la création, 2 conteneurs S.
+3. Base PostgreSQL « Business 512M ».
+4. Onglet Déploiement : relier le dépôt GitHub, branche `production`, déploiement automatique.
+5. Variables : `APP_SECRET` (32 caractères aléatoires au moins, générés par Manon), `APP_URL`, `EMAIL_DRIVER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `ADMIN_EMAIL`, `NODE_ENV=production`, `NODE_OPTIONS=--max-old-space-size=180` (conteneurs S de 256 Mo).
+6. Première installation : lancer une fois `npm run db:seed` (tâche ponctuelle Scalingo) ; le lien d'activation de Manon s'affiche, elle choisit son mot de passe puis sa double authentification.
+
+**Ensuite, à chaque mise à jour** : tests au vert (`CLAUDE.md`, règle 11), push sur `main`, puis `tools/publier-production.sh` ; Scalingo déploie tout seul.
+
+**Accès** : le développeur et Claude n'ont pas d'accès au compte Scalingo de production (la console ouvre la base, donc les données de santé ; réponse écrite de Scalingo du 2026-11-25). Ils publient le code par GitHub. Manon est la professionnelle de santé désignée pour toute opération sur les données.
+
+## Mise en ligne : principes généraux
 
 Ne pas déployer avant : contrat avec une plateforme gérée certifiée HDS pour les 6 activités (`INTEGRATIONS.md`), politique de confidentialité et mentions complétées (les `[crochets]` de `/confidentialite`), numéro ADELI ou RPPS saisi dans Réglages, liste « Profession » de `APP_SPEC.md` §8 relue.
 

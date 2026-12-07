@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "db", "migrations");
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? process.env.SCALINGO_POSTGRESQL_URL });
 await client.connect();
 try {
   await client.query("create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())");

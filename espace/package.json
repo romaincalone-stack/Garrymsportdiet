@@ -7,12 +7,14 @@
   "scripts": {
     "dev": "next dev -p 3100",
     "build": "next build",
-    "start": "next start -p ${PORT:-3100}",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-3100}",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node scripts/seed.mjs",
     "sync:legal": "node scripts/sync-legal.mjs",
     "test": "tsx --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "predev": "node scripts/sync-site.mjs",
+    "prebuild": "node scripts/sync-site.mjs"
   },
   "dependencies": {
     "@fontsource/bellefair": "^5.3.0",
@@ -32,5 +34,8 @@
     "@types/react-dom": "^19.3.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   // Fiches conseils en PDF : 5 Mo au plus (vérifié aussi dans uploadDocument).
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // Le site vitrine (copié dans public/ par scripts/sync-site.mjs) s'affiche à l'adresse racine.
+  async rewrites() {
+    return { beforeFiles: [{ source: "/", destination: "/index.html" }, { source: "/favicon.ico", destination: "/logo.png" }], afterFiles: [], fallback: [] };
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   }
