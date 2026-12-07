@@ -35,7 +35,7 @@ fi
 find "$DIR" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 
 # 3. Contenu : fichiers suivis de espace/ + copies du site, à la racine de la branche
-{ git ls-files -z espace; find espace/public/index.html espace/public/assiette.html espace/public/img espace/public/data -type f -print0; } \
+{ git ls-files -z espace; find espace/public/index.html espace/public/assiette.html espace/public/img espace/public/data espace/public/fonts espace/public/vendor -type f -print0; } \
   | tar --null -T - -cf - | tar -xf - -C "$DIR" --strip-components=1
 printf 'node_modules/\n.next/\n.env\n.env.*\n!.env.example\n*.tsbuildinfo\n' > "$DIR/.gitignore"
 

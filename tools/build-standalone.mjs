@@ -1,10 +1,14 @@
 // Construit un fichier HTML unique et autonome : prototype à trois vues + site public intégré (photos en data URI).
 // Usage : node tools/build-standalone.mjs  →  dist/garrym-prototype.html (ignoré par git)
-// Seules les polices (Google Fonts) et les bibliothèques (three.js, GSAP, Lenis) restent chargées par Internet.
+// Polices (site/fonts) et bibliothèques (site/vendor) sont intégrées aussi : rien n'est chargé par Internet.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 let site = readFileSync("site/index.html", "utf8");
 const dataURI = f => `data:image/${f.endsWith(".png") ? "png" : "jpeg"};base64,${readFileSync(`site/img/${f}`).toString("base64")}`;
 site = site.replace(/"img\/([a-z]+\.(?:jpg|png))"/g, (_, f) => `"${dataURI(f)}"`);
+// Polices : fonts.css en ligne, fichiers woff2 en data URI ; scripts de site/vendor en ligne
+const fontsCss = readFileSync("site/fonts/fonts.css", "utf8").replace(/url\(([a-z0-9-]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(`site/fonts/${f}`).toString("base64")})`);
+site = site.replace('<link rel="stylesheet" href="fonts/fonts.css">', () => `<style>${fontsCss}</style>`);
+site = site.replace(/<script src="vendor\/([a-zA-Z.]+\.js)"><\/script>/g, (_, f) => `<script>${readFileSync(`site/vendor/${f}`, "utf8")}</script>`);
 // Chaque « < » encodé en \u003c : aucune balise (</script>, <body>, </head>…) n'apparaît en clair dans la chaîne
 const json = JSON.stringify(site).replace(/</g, "\\u003c");
 let proto = readFileSync("prototype/index.html", "utf8");

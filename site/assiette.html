@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mon assiette · GM Sport et Nutrition</title>
-<meta name="description" content="Notez vos repas en photo, par code-barres ou par recherche : calories et nutriments d'après la table Ciqual de l'Anses.">
+<meta name="description" content="Notez vos repas par code-barres ou par recherche : calories et nutriments d'après la table Ciqual de l'Anses.">
+<!-- Analyse photo : « off » tant que la fonction api/analyse et sa clé ne sont pas en ligne (étape 5). Passer à « on » à l'ouverture. En file:// (prototype, tests), la démonstration reste active. -->
+<meta name="gm-photo" content="off">
 <meta name="theme-color" content="#FFFFFF">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Bellefair&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* « Mon assiette » (2026-11-22) : suivi des repas en photo, par code-barres ou par recherche.
    Tokens de BRAND_BRIEF.md uniquement. Le journal reste dans le navigateur (localStorage) : aucune donnée de santé hébergée. */
@@ -179,7 +179,7 @@ video{width:100%;border-radius:18px;background:var(--ink);max-height:260px;objec
   <div id="meals"></div>
   <div class="bar"><button class="btn btn-vert" type="button" data-add=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Ajouter un repas</button></div>
 
-  <div class="note">Les calories viennent de la table Ciqual de l'Anses ou de l'étiquette des produits scannés. Une photo donne une estimation : pour plus de précision, corrigez les grammes, et pesez quand vous le pouvez. Vos repas restent sur cet appareil ; les photos ne sont pas conservées.</div>
+  <div class="note">Les calories viennent de la table Ciqual de l'Anses ou de l'étiquette des produits scannés. <span data-photo-only>Une photo donne une estimation : pour plus de précision, corrigez les grammes, et pesez quand vous le pouvez. </span>Vos repas restent sur cet appareil. Ce site ne conserve pas vos photos.</div>
 
   <section aria-label="Réglages">
     <div class="set"><label for="showKcal">Afficher les calories</label><span class="switch"><input type="checkbox" id="showKcal" checked><span></span></span></div>
@@ -306,8 +306,8 @@ const mealSeg = () => `<fieldset class="seg"><legend>Repas</legend>${MEALS.map((
 function sheetAdd(meal) {
   if (meal) sheetMeal = meal;
   openSheet(`${head("Ajouter un repas")}${mealSeg()}<div class="bigs">
-    <button class="big main" type="button" data-go="photo"><i>${ICON.photo}</i><span><b>Prendre en photo</b><small>Les aliments et leurs grammes sont estimés, vous corrigez</small></span></button>
-    <button class="big" type="button" data-go="scan"><i>${ICON.code}</i><span><b>Scanner un code-barres</b><small>Valeurs exactes de l'étiquette</small></span></button>
+    ${PHOTO_ON ? `<button class="big main" type="button" data-go="photo"><i>${ICON.photo}</i><span><b>Prendre en photo</b><small>Les aliments et leurs grammes sont estimés, vous corrigez</small></span></button>` : ""}
+    <button class="big${PHOTO_ON ? "" : " main"}" type="button" data-go="scan"><i>${ICON.code}</i><span><b>Scanner un code-barres</b><small>Valeurs exactes de l'étiquette</small></span></button>
     <button class="big" type="button" data-go="search"><i>${ICON.search}</i><span><b>Chercher un aliment</b><small>Plus de 3 000 aliments de la table de l'Anses</small></span></button></div>`);
 }
 
@@ -327,8 +327,11 @@ function sheetPhoto(dataUrl) {
   openSheet(`${head("Votre repas")}<img class="prev" src="${dataUrl}" alt="Photo de votre repas">
     <div class="field"><label for="prec">Précisions (facultatif)</label><textarea id="prec" maxlength="300" placeholder="Ex. : cuit avec 1 cuillère à soupe d'huile d'olive, 2 œufs"></textarea></div>
     <button class="btn btn-vert" type="button" data-analyse style="width:100%">Analyser la photo</button>
-    <p class="muted" style="font-size:12.5px;margin:10px 0 0">Pour l'analyse, la photo est envoyée à un service d'intelligence artificielle (Claude, d'Anthropic). Ce site ne la conserve pas. Évitez d'y montrer des visages.</p><div id="out"></div>`);
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0">Pour l'analyse, la photo et vos précisions sont envoyées à Anthropic (Claude), aux États-Unis, qui les supprime sous [à vérifier : 30 jours] et ne s'en sert pas pour entraîner ses modèles. Ce site ne les conserve pas. Ne montrez ni visage ni document, et n'écrivez ni votre nom ni d'information sur votre santé.</p><div id="out"></div>`);
 }
+// L'analyse photo n'est proposée que si elle est réellement en ligne (meta gm-photo = on), ou en démonstration hors ligne.
+const PHOTO_ON = location.protocol === "file:" || document.body.dataset.demo != null || document.querySelector('meta[name="gm-photo"]')?.content === "on";
+document.querySelectorAll("[data-photo-only]").forEach(el => { el.hidden = !PHOTO_ON; });
 const DEMO = { est_un_repas: true, demo: true, remarque: "L'huile de cuisson ne se voit pas : vérifiez sa quantité.", aliments: [
   { nom: "Saumon, cuit au four", recherche: "saumon cuit four", grammes: 130, grammes_min: 110, grammes_max: 160, visible: true, confiance: "haute", kcal_estime: 260 },
   { nom: "Riz blanc, cuit", recherche: "riz blanc cuit", grammes: 160, grammes_min: 130, grammes_max: 200, visible: true, confiance: "moyenne", kcal_estime: 230 },
@@ -340,12 +343,13 @@ async function analyse() {
   let r;
   try {
     if (location.protocol === "file:" || document.body.dataset.demo != null) throw new Error("demo");
+    if (!PHOTO_ON) { out.innerHTML = `<p class="err">L'analyse par photo n'est pas disponible pour le moment. Ajoutez vos aliments par la recherche ou le code-barres.</p>`; btn.disabled = false; return; }
     const resp = await fetch("api/analyse", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ image: draft.photo.split(",")[1], type: "image/jpeg", precisions: prec }) });
-    if (resp.status === 404 || resp.status === 405 || resp.status === 503) throw new Error("demo");
+    if (resp.status === 404 || resp.status === 405 || resp.status === 503) { out.innerHTML = `<p class="err">L'analyse par photo n'est pas disponible pour le moment. Ajoutez vos aliments par la recherche ou le code-barres.</p>`; btn.disabled = false; return; }
     r = await resp.json();
     if (!resp.ok) { out.innerHTML = `<p class="err">${esc(r.message || "L'analyse a échoué.")}</p>`; btn.disabled = false; return; }
   } catch (e) {
-    if (e.message !== "demo" && !(e instanceof TypeError)) { out.innerHTML = `<p class="err">L'analyse a échoué. Réessayez.</p>`; btn.disabled = false; return; }
+    if (e.message !== "demo" && !(e instanceof TypeError && location.protocol === "file:")) { out.innerHTML = `<p class="err">L'analyse a échoué. Réessayez.</p>`; btn.disabled = false; return; }
     r = DEMO;
   }
   if (!r.est_un_repas || !r.aliments.length) { out.innerHTML = `<p class="err">Aucun aliment reconnu sur cette photo.</p>`; btn.disabled = false; return; }

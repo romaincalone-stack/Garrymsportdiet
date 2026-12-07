@@ -55,6 +55,7 @@ Priorités : **P0** indispensable au lancement · **P1** important · **P2** con
 | 2026-11-24 | Audit juridique et textes légaux | Agent juridique permanent (`.claude/agents/juriste.md`) ; `legal/` : audit, mentions légales, confidentialité (site, espace), conditions d'utilisation, CGV, consentement de l'étape 2, registre, liste de contrôle ; dans l'espace : pages `/conditions`, `/mentions-legales`, `/confidentialite`, version et date d'acceptation enregistrées, suppressions automatiques aux durées annoncées |
 | 2026-11-24 | Comparatif des hébergeurs HDS | `references/hebergement-hds-2026-11-24.md` : liste officielle de l'ANS, prix, offres gratuites (aucune conforme), 3 emails de devis prêts |
 | 2026-12-07 | Prêt pour Scalingo | `Procfile`, migrations automatiques, site vitrine servi par l'application à l'adresse racine (« Mon espace » → connexion), branche `production` publiée par `tools/publier-production.sh` (application seule, construction vérifiée) |
+| 2026-12-07 | Étape 0, deux corrections juridiques | Polices et bibliothèques hébergées sur le site (`site/fonts`, `site/vendor`), plus aucun appel à Google ni à un CDN ; promesses de fonctions pas encore en ligne retirées du site (`legal/AUDIT.md`, S3, S8) ; « Mon assiette » : photo masquée en ligne tant que l'analyse n'est pas branchée, plus de faux résultat de démonstration, texte sur le transfert vers Anthropic corrigé (A1) |
 
 ## En cours
 
