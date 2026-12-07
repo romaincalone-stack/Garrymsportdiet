@@ -1,0 +1,41 @@
+{
+  "name": "garrym-espace",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Espace patiente et back-office de GM Sport et Nutrition (étape 1 : comptes et contenus, sans données de santé)",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p ${PORT:-3100}",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:seed": "node scripts/seed.mjs",
+    "sync:legal": "node scripts/sync-legal.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "predev": "node scripts/sync-site.mjs",
+    "prebuild": "node scripts/sync-site.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bellefair": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
+    "next": "^16.4.6",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
