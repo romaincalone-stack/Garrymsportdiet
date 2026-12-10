@@ -81,6 +81,7 @@ npm run check:standalone             # même parcours que npm run check, sur ce 
 
 # Brief fonctionnel en PDF (source : references/brief-fonctionnalites.html, à mettre à jour avec APP_SPEC.md)
 npm run build:brief                  # produit dist/Brief-fonctionnel-Garrym.pdf
+npm run build:tarification           # produit references/Tarification-GM-Sport-et-Nutrition.pdf depuis references/tarification.html (mise en ligne + coût mensuel, sources) ; revérifier les prix avant chaque envoi
 
 # Publier l'aperçu en ligne (page privée claude.ai, lisible sur téléphone)
 node tools/build-artifact.mjs        # produit dist/prototype-garrym.html (ignoré par git)

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tarification de la plateforme GM Sport et Nutrition</title>
+<link rel="stylesheet" href="../site/fonts/fonts.css">
+<style>
+/* Source du PDF « Tarification » (npm run build:tarification). Tokens de BRAND_BRIEF.md uniquement. */
+:root{--blanc:#FFFFFF;--vert:#18694B;--ink:#0F3A2A;--brume:#E8F5DC;--tilleul:#B2E388;--gris:#5C6B63;--line:#D6E2D3}
+@page{size:A4;margin:16mm 15mm 16mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Poppins",system-ui,sans-serif;font-size:10pt;line-height:1.45;color:var(--ink);background:var(--blanc)}
+h1,h2{font-family:"Bellefair",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:27pt;margin:6pt 0 4pt}
+h2{font-size:16pt;margin:16pt 0 6pt;color:var(--vert)}
+p{margin:0 0 6pt}
+.head{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5pt solid var(--vert);padding-bottom:8pt}
+.head img{height:46pt}
+.head .date{font-size:8.5pt;color:var(--gris);text-align:right}
+.lead{font-size:11pt;max-width:150mm}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8pt;margin:10pt 0 2pt}
+.kpi{background:var(--brume);border-radius:10pt;padding:10pt 12pt}
+.kpi b{display:block;font-family:"Bellefair",Georgia,serif;font-size:24pt;font-weight:400;line-height:1}
+.kpi span{font-size:8.5pt;color:var(--gris)}
+.kpi.main{background:var(--vert);color:var(--blanc)}
+.kpi.main span{color:var(--blanc)}
+table{width:100%;border-collapse:collapse;margin:4pt 0 4pt;font-size:9pt}
+th,td{text-align:left;padding:5pt 6pt;border-bottom:.6pt solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--gris);font-size:8pt;text-transform:none}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.total td{font-weight:600;border-top:1.2pt solid var(--ink);border-bottom:0}
+tr.sub td{color:var(--gris)}
+.tag{display:inline-block;background:var(--tilleul);color:var(--ink);border-radius:20pt;padding:0 6pt;font-size:7.5pt;font-weight:500}
+ul{margin:0 0 6pt;padding-left:13pt}
+li{margin-bottom:2pt}
+.note{background:var(--brume);border-left:3pt solid var(--vert);border-radius:4pt;padding:7pt 9pt;margin:8pt 0;font-size:9pt}
+.src td{font-size:7.6pt}
+.src a{color:var(--vert);text-decoration:underline}
+.src td:last-child,.src th:last-child{width:30mm}
+.foot{margin-top:12pt;font-size:7.5pt;color:var(--gris);border-top:.6pt solid var(--line);padding-top:6pt}
+.break{break-before:page}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <img src="../site/img/logo.png" alt="GM Sport et Nutrition">
+  <div class="date">Prix vérifiés sur les sites officiels<br>les 7 et 10 décembre 2026</div>
+</div>
+
+<h1>Combien coûte la plateforme</h1>
+<p class="lead">Mettre en ligne le site vitrine, l'espace patiente (nutrition et coaching) et le back-office coûte <b>5,99 €</b> une seule fois, puis <b>41,28 € par mois</b>, toutes taxes comprises. Le développement est fait par Romain : il ne coûte rien. Le prix mensuel est le même avec 1 patiente ou avec 200, sans engagement.</p>
+
+<div class="kpis">
+  <div class="kpi"><b>5,99 €</b><span>TTC une seule fois, pour la mise en ligne</span></div>
+  <div class="kpi main"><b>41,28 €</b><span>TTC par mois (30 jours) pour tout héberger</span></div>
+  <div class="kpi"><b>508 €</b><span>TTC la 1<sup>re</sup> année, tout compris</span></div>
+</div>
+
+<h2>1. Le coût de mise en ligne (une seule fois)</h2>
+<table>
+  <thead><tr><th>Élément</th><th>Détail</th><th class="n">Prix TTC</th></tr></thead>
+  <tbody>
+    <tr><td>Développement du site, de l'espace et du back-office</td><td>Réalisé par Romain</td><td class="n">0 €</td></tr>
+    <tr><td>Ouverture du compte et mise en service chez Scalingo</td><td>Aucun frais de mise en service</td><td class="n">0 €</td></tr>
+    <tr><td>Nom de domaine en .fr, 1<sup>re</sup> année (OVHcloud)</td><td>L'adresse du site ; 4,99 € HT</td><td class="n">5,99 €</td></tr>
+    <tr><td>Emails automatiques (Brevo)</td><td>Ouverture du compte gratuite</td><td class="n">0 €</td></tr>
+    <tr class="total"><td colspan="2">Total de la mise en ligne</td><td class="n">5,99 €</td></tr>
+    <tr class="sub"><td colspan="2">Recommandé avant l'ouverture, hors de ce total : relecture des textes juridiques par un avocat en droit de la santé ou par l'AFDN</td><td class="n">sur devis</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Le coût mensuel</h2>
+<table>
+  <thead><tr><th>Élément</th><th>À quoi ça sert</th><th class="n">HT / 30 jours</th><th class="n">TTC / 30 jours</th></tr></thead>
+  <tbody>
+    <tr><td>Hébergement de l'application, copie 1</td><td>Affiche le site et l'espace, vérifie les mots de passe</td><td class="n">7,20 €</td><td class="n">8,64 €</td></tr>
+    <tr><td>Hébergement de l'application, copie 2</td><td>Prend le relais en cas de panne ; imposée pour la certification santé</td><td class="n">7,20 €</td><td class="n">8,64 €</td></tr>
+    <tr><td>Base de données (en double)</td><td>Range les comptes, offres, recettes, articles ; sauvegarde chaque jour</td><td class="n">20,00 €</td><td class="n">24,00 €</td></tr>
+    <tr><td>Certification « données de santé » (HDS)</td><td>Rend l'hébergement légal pour les données des patientes</td><td class="n">inclus</td><td class="n">inclus</td></tr>
+    <tr class="total"><td colspan="2">Total par mois (hébergement Scalingo, Paris)</td><td class="n">34,40 €</td><td class="n">41,28 €</td></tr>
+  </tbody>
+</table>
+<p style="font-size:8.5pt;color:var(--gris)">Scalingo donne ses prix pour 30 jours et facture à la minute. À partir de la 2<sup>e</sup> année s'ajoute le renouvellement du nom de domaine : 9,35 € TTC par an, soit 0,78 € par mois.</p>
+
+<h2>3. Sur une année</h2>
+<table>
+  <thead><tr><th></th><th class="n">1<sup>re</sup> année</th><th class="n">Années suivantes</th></tr></thead>
+  <tbody>
+    <tr><td>Hébergement (365 jours)</td><td class="n">502,24 €</td><td class="n">502,24 €</td></tr>
+    <tr><td>Nom de domaine</td><td class="n">5,99 €</td><td class="n">9,35 €</td></tr>
+    <tr class="total"><td>Total TTC</td><td class="n">508,23 €</td><td class="n">511,59 €</td></tr>
+  </tbody>
+</table>
+
+<h2>Ce qui est gratuit</h2>
+<ul>
+  <li><b>Le site vitrine</b> : servi par le même hébergement, sans supplément.</li>
+  <li><b>Les emails automatiques</b> (invitation des patientes, mot de passe oublié) : Brevo, gratuit jusqu'à 300 emails par jour.</li>
+  <li><b>Les vidéos de coaching</b> : sur YouTube, en « non répertorié » (visibles seulement avec le lien).</li>
+  <li><b>Le support de Scalingo</b> par email et chat : inclus, aucun forfait de support imposé.</li>
+</ul>
+
+<h2>Combien par patiente</h2>
+<table>
+  <thead><tr><th>Nombre de patientes</th><th class="n">Coût par patiente et par mois (TTC)</th><th>Repère</th></tr></thead>
+  <tbody>
+    <tr><td>10 patientes</td><td class="n">4,13 €</td><td rowspan="2">Un seul abonnement Nutrition (60 € par mois) paie l'hébergement du mois et laisse environ 19 €.</td></tr>
+    <tr><td>20 patientes</td><td class="n">2,06 €</td></tr>
+  </tbody>
+</table>
+
+<h2>Plus tard, seulement si Manon le décide</h2>
+<table>
+  <thead><tr><th>Option</th><th>Prix</th><th>État</th></tr></thead>
+  <tbody>
+    <tr><td>Paiement des offres en ligne (carte bancaire, Stripe)</td><td>1,5 % du montant + 0,25 € par paiement, sans abonnement. Exemple : 1,15 € sur un paiement de 60 €.</td><td>Non prévu à l'ouverture : Manon encaisse comme aujourd'hui</td></tr>
+    <tr><td>Analyse des photos de repas (« Mon assiette »)</td><td>De 0,1 centime à 7 centimes par photo selon le modèle d'IA choisi (estimation, à mesurer)</td><td><span class="tag">En attente</span> désactivée au déploiement</td></tr>
+  </tbody>
+</table>
+
+<h2>À savoir</h2>
+<ul>
+  <li><b>Le prix réel pour Manon est le prix TTC</b> : ses consultations de diététique sont exonérées de TVA, elle ne pourra donc probablement pas récupérer celle de l'hébergement. À confirmer avec son comptable.</li>
+  <li><b>Pas d'engagement</b> : le compteur démarre le jour où l'espace est créé chez Scalingo, pas avant. Si l'on arrête, on ne paie plus, et toutes les données sont récupérables gratuitement.</li>
+  <li><b>Pourquoi pas moins cher</b> : la loi impose un hébergeur certifié « données de santé » pour les comptes des patientes. Les hébergeurs bon marché (Hostinger, o2switch, Vercel…) ne le sont pas. Parmi les hébergeurs certifiés, Scalingo est le moins cher trouvé ; le suivant coûte 99 € HT par mois.</li>
+  <li><b>Si l'espace grandit</b> (plusieurs centaines de patientes) : la taille au-dessus coûte 48,80 € HT (58,56 € TTC) par 30 jours, en un clic.</li>
+  <li><b>Hors de ce tarif</b> : la relecture des textes juridiques par un avocat en droit de la santé ou par l'AFDN, sur devis.</li>
+</ul>
+
+<div class="note">Ce que Scalingo a confirmé par écrit le 25 novembre 2026 : aucun surcoût pour la certification santé, aucun support payant obligatoire, ni engagement ni frais de mise en service, certification couvrant les 6 activités jusqu'au 11 septembre 2028.</div>
+
+<h2>Sources</h2>
+<table class="src">
+  <thead><tr><th>Prix ou fait</th><th>Ce que dit la source</th><th>Page officielle</th></tr></thead>
+  <tbody>
+    <tr><td>Hébergement 7,20 € et base 20,00 € HT</td><td>« S 256 Mo … 7,20 € » ; « business HDS 512M … 20,00 € » ; « Estimation HT calculée sur une base de 30 jours »</td><td><a href="https://scalingo.com/fr/pricing">Scalingo, tarifs</a></td></tr>
+    <tr><td>Sans engagement</td><td>« Sans frais cachés, sans engagement, sans surprise »</td><td><a href="https://scalingo.com/fr/pricing">Scalingo, tarifs</a></td></tr>
+    <tr><td>Pas de surcoût santé ; 2 copies ; base Business</td><td>« HDS coverage does not imply a direct surcharge » ; « 2 or more containers » ; « Only … Business and Enterprise are eligible »</td><td><a href="https://doc.scalingo.com/platform/hds">Scalingo, doc. HDS</a></td></tr>
+    <tr><td>Certificat jusqu'en 2028</td><td>« certificat 38436 … valable jusqu'au 11 septembre 2028 »</td><td><a href="https://doc.scalingo.com/compliance/hds">Scalingo, certification</a></td></tr>
+    <tr><td>Nom de domaine .fr</td><td>« .FR 4,99 € HT Renouvellement 7,79 € HT »</td><td><a href="https://www.ovhcloud.com/fr/domains/tld/fr/">OVHcloud, .fr</a></td></tr>
+    <tr><td>Emails gratuits</td><td>« jusqu'à 300 emails par jour »</td><td><a href="https://www.brevo.com/fr/pricing/">Brevo, tarifs</a></td></tr>
+    <tr><td>Paiement par carte</td><td>« 1,5 % + 0,25 € pour les cartes standard de l'Espace économique européen »</td><td><a href="https://stripe.com/fr/pricing">Stripe, tarifs</a></td></tr>
+    <tr><td>TVA 20 %</td><td>« soumis au taux normal de 20 % »</td><td><a href="https://entreprendre.service-public.fr/vosdroits/F23568">Service-public.fr (TVA)</a></td></tr>
+    <tr><td>Soins exonérés de TVA</td><td>« Les prestations de santé ayant une finalité thérapeutique sont exonérées de TVA »</td><td><a href="https://entreprendre.service-public.fr/vosdroits/F23567">Service-public.fr (santé)</a></td></tr>
+    <tr><td>Vidéos non répertoriées</td><td>« Peut être partagée via son URL : Oui »</td><td><a href="https://support.google.com/youtube/answer/157177?hl=fr">Aide YouTube</a></td></tr>
+    <tr><td>Prix de l'IA (photo)</td><td>Opus 5.5 : 4 $ / 20 $ ; Sonnet 5.5 : 2 $ / 10 $ ; Haiku 5.5 : 0,10 $ / 0,50 $ par million de jetons</td><td><a href="https://platform.claude.com/docs/en/about-claude/pricing">Claude, tarifs</a></td></tr>
+  </tbody>
+</table>
+
+<p class="foot">Les liens de la colonne « Page officielle » sont cliquables dans le PDF. GM Sport et Nutrition · Manon Garrione · Document de travail préparé par Romain. Les prix des fournisseurs peuvent changer : les revérifier le jour de la souscription.</p>
+</body>
+</html>

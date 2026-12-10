@@ -129,6 +129,9 @@ Code livré le 2026-11-24 (`espace/`, voir « Livré »). Reste pour la mise en 
 
 ### Étape 5 : photo dans « Mon assiette »
 
+**En attente (décision de Romain du 2026-12-10)** : l'analyse photo reste désactivée au déploiement (`<meta name="gm-photo" content="off">`). Avant de la rouvrir : comparer Claude Haiku 5.5 (environ 0,1 à 0,2 centime par photo), Sonnet 5.5 (2 à 3 centimes) et Opus 5.5 (4 à 7 centimes) sur `tools/eval-assiette`, puis sur les repas pesés de Manon ; garder le moins cher qui reste à 5 points d'Opus au plus sur l'écart médian, sans aliment inventé. Les IA gratuites locales sont écartées (résultats du 2026-11-22).
+
+
 | Priorité | Fonctionnalité | Dépend de |
 | --- | --- | --- |
 | P0 | 20 à 30 repas pesés et photographiés par Manon, passés dans `tools/eval-assiette/` | Manon |
