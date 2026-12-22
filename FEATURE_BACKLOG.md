@@ -56,6 +56,7 @@ Priorités : **P0** indispensable au lancement · **P1** important · **P2** con
 | 2026-11-24 | Comparatif des hébergeurs HDS | `references/hebergement-hds-2026-11-24.md` : liste officielle de l'ANS, prix, offres gratuites (aucune conforme), 3 emails de devis prêts |
 | 2026-12-07 | Prêt pour Scalingo | `Procfile`, migrations automatiques, site vitrine servi par l'application à l'adresse racine (« Mon espace » → connexion), branche `production` publiée par `tools/publier-production.sh` (application seule, construction vérifiée) |
 | 2026-12-07 | Étape 0, deux corrections juridiques | Polices et bibliothèques hébergées sur le site (`site/fonts`, `site/vendor`), plus aucun appel à Google ni à un CDN ; promesses de fonctions pas encore en ligne retirées du site (`legal/AUDIT.md`, S3, S8) ; « Mon assiette » : photo masquée en ligne tant que l'analyse n'est pas branchée, plus de faux résultat de démonstration, texte sur le transfert vers Anthropic corrigé (A1) |
+| 2026-12-22 | Mise à niveau qualité, sécurité, vitesse | Standards mesurables (`STANDARDS.md`) ; essais de connexion limités ; règle CSP ; pages d'erreur en français ; fin d'offre expliquée avec « Je suis intéressée » ; suppression définitive d'une patiente ; photos du site deux fois plus légères ; publication refusée tant qu'il reste du contenu provisoire |
 
 ## En cours
 
@@ -76,7 +77,7 @@ Priorités : **P0** indispensable au lancement · **P1** important · **P2** con
 | --- | --- | --- |
 | P0 | Version de production du site : polices et bibliothèques hébergées sur le site, « Mon espace » masqué, photo de « Mon assiette » masquée sans clé | Contenus de Manon |
 | P0 | Pages légales : mentions (titre, diplôme, RPPS ou ADELI, carte de coach), confidentialité, CGV | Manon, juriste |
-| P0 | Nom de domaine, Cloudflare Pages, adresse email pro (redirection) | Manon |
+| P0 | Nom de domaine, compte Scalingo, adresse email pro (redirection) | Manon |
 | P0 | Shooting photo (Manon, cabinet, plats vus du dessus, mains, pinède) | Manon |
 | P1 | Pages secondaires du site dans le style v4 (Manon, Formules, Thématiques, Journal, Cabinet) | Validation de l'accueil |
 | P1 | Référencement local (Google Business Profile, balises, mots-clés du brief) | Site en ligne |

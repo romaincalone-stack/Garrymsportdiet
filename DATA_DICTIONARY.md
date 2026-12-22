@@ -7,13 +7,16 @@ Conservation par défaut des données personnelles : durée de la relation + 3 a
 
 ## Étape 1 : tables créées (2026-11-24)
 
-Source de vérité : `espace/db/migrations/001_etape1.sql`, `002_offres.sql` et `003_conditions.sql`. Écarts avec le modèle proposé plus bas :
+Source de vérité : `espace/db/migrations/001_etape1.sql` à `005_suppression.sql`. Écarts avec le modèle proposé plus bas :
 
-- **Pas de `auth.users` ni de RLS** : l'authentification est dans l'application. `profiles` porte `password_hash` (scrypt), `totp_secret_enc` (secret de double authentification chiffré AES-256-GCM avec `APP_SECRET`), `totp_enabled`, `totp_last_step` (anti-rejeu), `failed_logins`, `locked_until`. Le contrôle d'accès se fait côté serveur (`requirePatient`, `requireAdmin`, `patientAccess(id).can(clé)`) ; `has_feature()` n'existe pas en SQL.
+- **Pas de `auth.users` ni de RLS** : l'authentification est dans l'application. `profiles` porte `password_hash` (scrypt), `totp_secret_enc` (secret de double authentification chiffré AES-256-GCM avec `APP_SECRET`), `totp_enabled`, `totp_last_step` (anti-rejeu), `failed_logins`, `locked_until` (depuis la migration 004 : échecs du code à 6 chiffres seulement ; les essais de mot de passe sont dans `rate_limits`). Le contrôle d'accès se fait côté serveur (`requirePatient`, `requireAdmin`, `patientAccess(id).can(clé)`) ; `has_feature()` n'existe pas en SQL.
 - `profiles.terms_version`, `profiles.terms_accepted_at` : version des conditions d'utilisation acceptées à l'activation et date (preuve ; conservée 5 ans après la suppression du compte selon `legal/confidentialite-espace.md`).
-- Suppressions automatiques (`espace/lib/retention.ts`, à chaque ouverture du tableau de bord de Manon) : rendez-vous 30 jours après leur date, demandes d'offre et journal des actions après 1 an, sessions expirées, jetons expirés depuis 30 jours. La suppression d'un compte en fin d'accompagnement reste manuelle (à automatiser).
+- Suppressions automatiques (`espace/lib/retention.ts`, toutes les heures par `instrumentation.ts` et à l'ouverture du tableau de bord de Manon) : rendez-vous 30 jours après leur date, demandes d'offre et journal des actions après 1 an, sessions expirées, jetons expirés depuis 30 jours, essais de connexion après 24 heures, preuves d'acceptation après 5 ans. La suppression d'un compte en fin d'accompagnement reste manuelle : bouton « Supprimer définitivement » de la fiche (`deletePatient`).
 - `sessions` : `token_hash` (SHA-256 du jeton du cookie, le jeton n'est jamais stocké), `user_id`, `second_factor_ok`, `expires_at`. P. Supprimée à l'expiration.
 - `auth_tokens` : invitations (7 jours) et réinitialisations (1 heure), `token_hash`, `kind`, `used_at`. P. Usage unique.
+- `rate_limits` (004) : essais récents de connexion, de code et de demande de lien. `key` (empreinte HMAC de l'adresse internet ou de l'email saisi, jamais en clair), compteur et début de période. P (empreinte). 24 heures.
+- `consent_proofs` (005) : ce qui reste d'une patiente supprimée : `email_hash` (empreinte HMAC), `terms_version`, `accepted_at`, `deleted_at`. P (empreinte). 5 ans.
+- `subscriptions` : l'offre d'une patiente se lit par ses dates, au calendrier de Paris (`getSubscription`, `phase` : `en_cours`, `a_venir`, `terminee`) ; les contenus se ferment le lendemain de `end_date`.
 - `plans` : prix en centimes (`price_cents`), `billing_unit` (`consultation`, `mois`, `offert`), `commitment_months`, `upfront_price_cents`, `upfront_months`, `public`, `highlights` (points forts affichés dans « Mes offres »).
 - `appointments` : une ligne par patiente (`starts_at`, `location` : `visio`, `la_garde`, `domicile`), **jamais le motif**.
 - `offer_requests` : + `handled_by`.
@@ -287,6 +290,8 @@ profiles 1─n progress_entries · profiles 1─1 patient_settings · profiles 1
 ```
 
 ## Règles RLS (Row Level Security)
+
+Modèle proposé avant l'étape 1, **non retenu** : le contrôle se fait dans l'application (voir « Étape 1 : tables créées »). Le tableau reste utile comme liste des droits attendus.
 
 Fonctions SQL `security definer` :
 - `is_admin()` : vrai si `profiles.role = 'admin'` pour `auth.uid()`.
