@@ -7,7 +7,7 @@ export function Trouble({ error, retry, home, homeLabel }: { error: unknown; ret
   return (
     <>
       <h1>Un problème est survenu</h1>
-      <p role="alert">La page n&apos;a pas pu s&apos;afficher. Vos informations enregistrées ne sont pas perdues. Réessayez dans un instant.</p>
+      <p role="alert">La page n&apos;a pas pu s&apos;afficher. Ce qui était déjà enregistré est conservé. Réessayez dans un instant.</p>
       {/* Lien simple : recharge toute l'application, même si l'affichage est bloqué */}
       <div className="row"><button type="button" className="btn" onClick={() => retry()}>Réessayer</button><a className="btn ghost" href={home}>{homeLabel}</a></div>
     </>

@@ -114,7 +114,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <p className="muted" style={{ fontSize: 14, marginTop: 10 }}>Mot de passe perdu : la patiente utilise « Mot de passe oublié » sur la page de connexion. Suspendre ou archiver déconnecte la patiente immédiatement.</p>
         <details style={{ marginTop: 12 }}>
           <summary>Supprimer définitivement</summary>
-          <p style={{ marginTop: 10 }}>À faire quand la patiente demande l&apos;effacement de ses données. Son compte, ses offres, son rendez-vous, ses favoris et sa liste de courses sont effacés, sans retour possible. Seule une preuve de son acceptation des conditions est gardée 5 ans, sans son nom.</p>
+          <p style={{ marginTop: 10 }}>À faire quand la patiente demande l&apos;effacement de ses données. Son compte, ses offres, son rendez-vous, ses favoris et sa liste de courses sont effacés, sans retour possible. Restent, sans son nom : une preuve de son acceptation des conditions (5 ans) et des lignes du journal de sécurité (1 an). Les sauvegardes s&apos;effacent ensuite, selon le délai de l&apos;hébergeur.</p>
           <StateForm action={deletePatient}>
             <input type="hidden" name="id" value={p.id} />
             <Field id="confirm_name" label={`Pour confirmer, écrivez : ${p.first_name} ${p.last_name}`} autoComplete="off" required />

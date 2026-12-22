@@ -956,7 +956,7 @@
   "Archiver",
   "Mot de passe perdu : la patiente utilise « Mot de passe oublié » sur la page de connexion. Suspendre ou archiver déconnecte la patiente immédiatement.",
   "Supprimer définitivement",
-  "À faire quand la patiente demande l'effacement de ses données. Son compte, ses offres, son rendez-vous, ses favoris et sa liste de courses sont effacés, sans retour possible. Seule une preuve de son acceptation des conditions est gardée 5 ans, sans son nom.",
+  "À faire quand la patiente demande l'effacement de ses données. Son compte, ses offres, son rendez-vous, ses favoris et sa liste de courses sont effacés, sans retour possible. Restent, sans son nom : une preuve de son acceptation des conditions (5 ans) et des lignes du journal de sécurité (1 an). Les sauvegardes s'effacent ensuite, selon le délai de l'hébergeur.",
   "Pour confirmer, écrivez : Inès Morel",
   "Supprimer définitivement"
  ],

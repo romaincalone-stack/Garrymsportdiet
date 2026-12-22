@@ -51,12 +51,13 @@ try {
   // ---------- Adresses inconnues ou invalides ----------
   const cPat2 = await session(pat.id), p = await page(cPat2);
   for (const [url, attendu, nom] of [["/nimporte-quoi", "Page introuvable", "page-introuvable"], ["/espace/recettes/inconnue", "Page introuvable", "contenu-introuvable"]]) {
-    const r = await p.goto(BASE + url); t = await lire(p);
+    const r = await p.goto(BASE + url); await p.locator("h1", { hasText: attendu }).waitFor({ timeout: 8000 }).catch(() => {}); t = await lire(p);
     check(r.status() === 404 && t.includes(attendu) && !/not be found|error/i.test(t), `${url} : « ${attendu} »`);
     await p.screenshot({ path: path.join(shots, `panne-${nom}.png`) });
   }
   const tirets = "-".repeat(36);
-  check((await a.goto(BASE + `/admin/patientes/${tirets}`)).status() === 404 && (await lire(a)).includes("Page introuvable"), "identifiant invalide : page introuvable");
+  const inv = await a.goto(BASE + `/admin/patientes/${tirets}`); await a.locator("h1", { hasText: "Page introuvable" }).waitFor({ timeout: 8000 }).catch(() => {});
+  check(inv.status() === 404 && (await lire(a)).includes("Page introuvable"), "identifiant invalide : page introuvable");
   check((await fetch(`${BASE}/espace/fiches/${tirets}`, { headers: { cookie: `gm_session=${cPat2}` } })).status === 404, "fiche invalide : introuvable");
   const slug = (await un("select slug from recipes where status = 'published' limit 1")).slug;
   await p.goto(`${BASE}/espace/recettes/${slug}?portions=2.5`); await p.click("text=Ajouter à la liste de courses"); await p.locator("text=Dans la liste de courses").waitFor({ timeout: 5000 });

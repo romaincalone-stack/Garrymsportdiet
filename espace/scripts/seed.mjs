@@ -57,6 +57,8 @@ for (const [i, p] of PLANS.entries()) {
            on conflict (code) do update set name = excluded.name, billing_unit = excluded.billing_unit, public = excluded.public, sort_order = excluded.sort_order`,
     [p.code, p.name, p.price, p.unit, p.commit ?? null, p.upfront ?? null, p.upfrontMonths ?? null, p.public ?? true, p.sort ?? i, p.highlights]);
 }
+// Phrase corrigée le 2026-12-22 : le bilan (70 €) est facturé à part. Une base déjà remplie est corrigée aussi.
+await q("update plans set highlights = array_replace(highlights, $1, $2) where code = 'f1'", ["Le bilan, puis 1 suivi par mois (cabinet ou visio)", "1 suivi par mois (cabinet ou visio)"]);
 for (const [i, [key, label]] of FEATURES.entries()) {
   await q("insert into features (key, label, sort_order) values ($1,$2,$3) on conflict (key) do update set label = excluded.label, sort_order = excluded.sort_order", [key, label, i]);
 }
