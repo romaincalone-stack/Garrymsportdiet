@@ -15,7 +15,7 @@ Validés par Romain le 2026-12-22. Un chiffre qui se dégrade se corrige avant d
 | S5 | Règle CSP sur chaque page, sans rien bloquer d'utile (CSP : liste de ce qu'une page a le droit de charger) | toutes les pages | `npm run check:csp` |
 | P1 | Site, téléphone en 4G lente : photo principale affichée (LCP) | 2 500 ms au plus | Lighthouse ou l'outil Performance de Chrome, réseau 1,6 Mb/s, processeur ralenti 4 fois |
 | P2 | Poids de la page d'accueil du site | 400 Ko au plus | Même outil, onglet Réseau |
-| P3 | Autres pages, téléphone | 660 ms au plus | Même outil |
+| P3 | Autres pages | 560 ms au plus sur téléphone, 140 ms sur ordinateur (wifi) | Même outil |
 | P4 | Rien ne bouge pendant le chargement (CLS) | 0,02 au plus | Même outil |
 
 **Textes et prix** : après un changement voulu, `npm run check:textes -- --accepter`, puis relire `git diff tools/reference-textes.json` avant de le valider.
