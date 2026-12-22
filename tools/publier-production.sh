@@ -6,6 +6,7 @@
 # Avant de lancer : tests au vert (CLAUDE.md, règle 11) et branche main poussée.
 # Usage : tools/publier-production.sh            → construit, vérifie la construction, publie
 #         tools/publier-production.sh --sans-push → construit et vérifie seulement (rien n'est envoyé)
+# L'envoi est refusé s'il reste du contenu provisoire (tools/pret-a-publier.mjs) ou si la branche courante n'est pas main.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 PUSH=1; [ "${1:-}" = "--sans-push" ] && PUSH=0
@@ -14,12 +15,21 @@ if [ -n "$(git status --porcelain -- espace site legal)" ]; then
   echo "Des modifications ne sont pas commitées dans espace/, site/ ou legal/ : commitez-les d'abord." >&2; exit 1
 fi
 SRC=$(git rev-parse --short HEAD)
+if [ "$PUSH" = 1 ] && [ "$(git branch --show-current)" != "main" ]; then
+  echo "La publication part de la branche main (ici : $(git branch --show-current)). Rien n'est envoyé." >&2; exit 1
+fi
 
 # 1. Copies à jour : site vitrine et textes juridiques
 node espace/scripts/sync-site.mjs
 (cd espace && node scripts/sync-legal.mjs)
 if [ -n "$(git status --porcelain -- espace/content)" ]; then
   echo "Les textes juridiques de legal/ ont changé : lancez « cd espace && npm run sync:legal », commitez, puis relancez." >&2; exit 1
+fi
+
+# Contenu provisoire (articles factices, crochets, « Prototype ») : l'envoi est refusé, la vérification seule continue.
+if ! node tools/pret-a-publier.mjs; then
+  if [ "$PUSH" = 1 ]; then echo "Publication refusée : rien n'est envoyé." >&2; exit 1; fi
+  echo "(vérification seule : la construction est quand même testée)"
 fi
 
 # 2. Arbre de la branche production dans un dossier de travail séparé
