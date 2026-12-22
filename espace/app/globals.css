@@ -60,7 +60,6 @@ input[type="checkbox"] { width: 22px; min-height: 22px; height: 22px; accent-col
 .muted { color: var(--gris); }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .between { justify-content: space-between; }
-.stack > * + * { margin-top: 12px; }
 .tag { display: inline-block; padding: 2px 10px; border-radius: var(--r-pill); background: var(--brume); color: var(--vert); font-size: 13px; font-weight: 500; }
 .tag.on { background: var(--tilleul); color: var(--ink); }
 .placeholder { color: var(--gris); font-style: italic; }
@@ -124,7 +123,6 @@ input[type="checkbox"] { width: 22px; min-height: 22px; height: 22px; accent-col
 .admin .top { background: var(--blanc); border-bottom: 1px solid var(--line); }
 .admin .top .in { max-width: 1180px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
 .admin .top img { height: 40px; width: auto; flex: none; }
-.admin nav.side { display: none; }
 .admin .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px; }
 .admin .card { background: var(--blanc); border-radius: 18px; padding: 18px; margin-bottom: 14px; border: 1px solid var(--line); }
 .admin .tabbar { background: var(--blanc); border-top: 1px solid var(--line); }

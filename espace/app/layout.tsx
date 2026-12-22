@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-500.css";
 import "@fontsource/poppins/latin-600.css";
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0F3A2A", width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection(); // page fabriquée à chaque demande : ses scripts portent le code à usage unique de proxy.ts
   return (
     <html lang="fr">
       <body>{children}</body>

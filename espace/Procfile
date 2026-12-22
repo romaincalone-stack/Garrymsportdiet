@@ -1,2 +1,2 @@
-web: npm start
-postdeploy: npm run db:migrate
+web: node_modules/.bin/next start -H 0.0.0.0 -p $PORT
+postdeploy: node scripts/migrate.mjs

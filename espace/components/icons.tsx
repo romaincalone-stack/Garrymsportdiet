@@ -13,4 +13,3 @@ export const ILock = () => <svg {...P}><rect x="5" y="11" width="14" height="10"
 export const ICal = () => <svg {...P}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>;
 export const IGift = () => <svg {...P}><rect x="3" y="8" width="18" height="4" /><path d="M5 12v9h14v-9M12 8v13M12 8c-2-4-6-4-6-1.5S10 8 12 8c2 0 6-1 6-1.5S14 4 12 8" /></svg>;
 export const IChat = () => <svg {...P}><path d="M4 20l1.5-4A8 8 0 1 1 9 19.5z" /></svg>;
-export const IShield = () => <svg {...P}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg>;

@@ -4,9 +4,19 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, 
 
 // ---------- Mots de passe ----------
 const N = 2 ** 15, R = 8, P = 1, KEYLEN = 64;
-const derive = (password: string, salt: Buffer, n = N, r = R, p = P) =>
-  new Promise<Buffer>((resolve, reject) =>
-    scrypt(password.normalize("NFKC"), salt, KEYLEN, { N: n, r, p, maxmem: 256 * n * r }, (err, key) => (err ? reject(err) : resolve(key))));
+// Chaque calcul occupe 32 Mo : deux à la fois au plus, les suivants attendent leur tour (le conteneur a 256 ou 512 Mo).
+const MAX = 2, waiting: (() => void)[] = [];
+let running = 0;
+async function derive(password: string, salt: Buffer, n = N, r = R, p = P): Promise<Buffer> {
+  if (running >= MAX) await new Promise<void>(go => waiting.push(go)); else running++;
+  try {
+    return await new Promise<Buffer>((resolve, reject) =>
+      scrypt(password.normalize("NFKC"), salt, KEYLEN, { N: n, r, p, maxmem: 256 * n * r }, (err, key) => (err ? reject(err) : resolve(key))));
+  } finally {
+    const next = waiting.shift();
+    if (next) next(); else running--; // la place passe directement au suivant
+  }
+}
 
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
