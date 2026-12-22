@@ -12,6 +12,7 @@
     "build:brief": "node tools/build-brief-pdf.mjs",
     "check:espace": "node tools/check-espace.mjs",
     "check:securite": "node tools/check-securite.mjs",
+    "check:offres": "node tools/check-offres.mjs",
     "check:pannes": "node tools/check-pannes.mjs",
     "check:textes": "node tools/check-textes.mjs",
     "check:assiette": "node tools/test-analyse.mjs && node tools/check-assiette.mjs",

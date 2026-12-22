@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { requirePatient } from "@/lib/auth";
 import { getPlans, getSettings, getSubscription } from "@/lib/data";
 import { q } from "@/lib/db";
-import { eur } from "@/lib/format";
+import { eur, frDate } from "@/lib/format";
 import { Submit } from "@/components/submit";
 import { requestOffer } from "../actions";
 
@@ -27,10 +27,10 @@ export default async function Page() {
       <h1>Mes offres</h1>
       <p className="muted">Changer d&apos;offre ou ajouter un service. Touchez « Je suis intéressée » : Manon vous recontacte pour en parler. Rien n&apos;est payé ici.</p>
       {offers.map(o => {
-        const current = sub?.plan_code === o.code;
+        const mine = sub?.plan_code === o.code, current = mine && sub.phase !== "terminee";
         return (
           <article key={o.code} className={`card${current ? " raised" : ""}`}>
-            <div className="row between"><h2 style={{ margin: 0 }}>{o.name}</h2>{current && <span className="tag on">Votre offre</span>}</div>
+            <div className="row between"><h2 style={{ margin: 0 }}>{o.name}</h2>{mine && sub.end_date && !current ? <span className="tag">Terminée depuis le {frDate(sub.end_date)}</span> : current && <span className="tag on">Votre offre</span>}</div>
             <p className="price" style={{ margin: "6px 0" }}>{o.price}</p>
             <ul>{o.highlights.map(h => <li key={h}>{h}</li>)}</ul>
             {!current && (asked.has(o.code)

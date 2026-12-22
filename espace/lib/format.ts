@@ -8,7 +8,16 @@ export const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 /** Date « AAAA-MM-JJ » qui existe vraiment (le 31 février est refusé). */
 export const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toJSON()?.slice(0, 10) === s;
 export const eur = (cents: number) => (cents / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: cents % 100 ? 2 : 0 });
-export const daysUntil = (d: Date | string) => Math.ceil((new Date(d).getTime() - Date.now()) / 86_400_000);
+/** Date du jour à Paris, « AAAA-MM-JJ ». */
+export const today = (now = new Date()) => now.toLocaleDateString("sv-SE", { timeZone: TZ });
+/** Jours de calendrier jusqu'à une date (0 : aujourd'hui, négatif : passée). */
+export const daysUntil = (d: Date | string, now = new Date()) => Math.round((Date.parse(today(new Date(d))) - Date.parse(today(now))) / 86_400_000);
+/** Ajoute des mois sans déborder : le 30 novembre + 3 mois donne le 28 (ou 29) février. */
+export function addMonths(date: string, months: number): string {
+  const [y, m, d] = date.split("-").map(Number), last = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().slice(0, 10);
+}
+export const addDays = (date: string, days: number) => new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
 
 export const MEALS: Record<string, string> = { petit_dejeuner: "Petit-déjeuner", dejeuner: "Déjeuner", diner: "Dîner", collation: "Collation", dessert: "Dessert" };
 export const DIFFICULTY: Record<string, string> = { facile: "Facile", moyen: "Moyen", avance: "Avancé" };

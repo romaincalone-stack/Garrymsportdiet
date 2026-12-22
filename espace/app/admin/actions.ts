@@ -3,10 +3,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { q, one, tx } from "@/lib/db";
 import { requireAdmin, audit, appSecret } from "@/lib/auth";
+import { fingerprint } from "@/lib/limits";
 import { newToken, sha256, newTotpSecret, totpStep, encrypt, decrypt, hashPassword, verifyPassword, passwordProblem } from "@/lib/crypto";
 import { markSecondFactor, destroyAllSessions, revokeLinks } from "@/lib/session";
 import { trySendEmail, invitationEmail } from "@/lib/email";
-import { isDate, isUuid, slugify, MEALS, DIFFICULTY, LOCATIONS } from "@/lib/format";
+import { addDays, addMonths, isDate, isUuid, slugify, today, MEALS, DIFFICULTY, LOCATIONS } from "@/lib/format";
 import type { FormState } from "@/components/state-form";
 
 // Back-office : chaque action exige Manon connectée avec sa double authentification, et laisse une trace (audit_log).
@@ -24,17 +25,14 @@ async function invite(userId: string, firstName: string, email: string): Promise
 }
 
 function defaultEnd(start: string, plan: { billing_unit: string; commitment_months: number | null; upfront_months: number | null }) {
-  const d = new Date(start + "T12:00:00Z");
-  if (plan.billing_unit === "offert") d.setUTCDate(d.getUTCDate() + 30);
-  else if (plan.commitment_months) d.setUTCMonth(d.getUTCMonth() + plan.commitment_months);
-  else return null;
-  return d.toISOString().slice(0, 10);
+  if (plan.billing_unit === "offert") return addDays(start, 30);
+  return plan.commitment_months ? addMonths(start, plan.commitment_months) : null;
 }
 
 export async function createPatient(_: FormState, form: FormData): Promise<FormState> {
   const me = await requireAdmin();
   const first = str(form, "first_name"), last = str(form, "last_name"), email = str(form, "email").toLowerCase(), phone = str(form, "phone");
-  const planCode = str(form, "plan"), start = str(form, "start_date") || new Date().toISOString().slice(0, 10);
+  const planCode = str(form, "plan"), start = str(form, "start_date") || today();
   if (!first || !last) return { error: "Indiquez le prénom et le nom." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Adresse email invalide." };
   if (!isDate(start)) return { error: "Date de début invalide." };
@@ -136,6 +134,24 @@ export async function setStatus(form: FormData) {
   revalidatePath(`/admin/patientes/${id}`);
 }
 
+/**
+ * Effacement définitif d'une patiente (droit à l'effacement). Tout ce qui dépend du compte part avec lui (on delete cascade).
+ * Preuve d'acceptation des conditions : empreinte de l'email, version et dates, gardées 5 ans (lib/retention.ts).
+ */
+export async function deletePatient(_: FormState, form: FormData): Promise<FormState> {
+  const me = await requireAdmin();
+  const id = str(form, "id"), flat = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  const p = isUuid(id) ? await one<{ name: string }>("select first_name || ' ' || last_name name from profiles where id = $1 and role = 'patient'", [id]) : null;
+  if (!p) return { error: "Patiente inconnue." };
+  if (flat(str(form, "confirm_name")) !== flat(p.name)) return { error: `Rien n'est supprimé : écrivez exactement « ${p.name} » pour confirmer.` };
+  await tx(async c => {
+    const { rows: [d] } = await c.query<{ email: string; terms_version: string | null; terms_accepted_at: Date | null }>("delete from profiles where id = $1 and role = 'patient' returning email, terms_version, terms_accepted_at", [id]);
+    if (d?.terms_accepted_at) await c.query("insert into consent_proofs (email_hash, terms_version, accepted_at) values ($1, $2, $3)", [fingerprint(d.email.toLowerCase()), d.terms_version, d.terms_accepted_at]);
+  });
+  await audit(me.id, "suppression", "patiente", id);
+  redirect("/admin/patientes?supprimee=1");
+}
+
 export async function handleOfferRequest(form: FormData) {
   const me = await requireAdmin();
   const id = str(form, "id");
@@ -167,7 +183,7 @@ export async function saveRecipe(_: FormState, form: FormData): Promise<FormStat
   const vals = [title, meal, num(form, "prep_min") ?? 0, num(form, "cook_min") ?? 0, diff, Math.max(1, num(form, "base_portions") ?? 1),
     num(form, "kcal"), num(form, "protein_g"), num(form, "carbs_g"), num(form, "fat_g"), num(form, "fiber_g"),
     str(form, "themes").split(",").map(s => s.trim()).filter(Boolean), str(form, "tip") || null,
-    form.get("published") === "on" ? "published" : "draft", isDate(publishAt) ? publishAt : new Date().toISOString().slice(0, 10)];
+    form.get("published") === "on" ? "published" : "draft", isDate(publishAt) ? publishAt : today()];
   if (vals.slice(2, 4).concat(vals.slice(5, 11)).some(v => v !== null && (typeof v === "number" && (!Number.isFinite(v) || v < 0)))) return { error: "Les durées et valeurs nutritionnelles doivent être des nombres positifs." };
   const rid = await tx(async c => {
     let rid = id;
@@ -207,7 +223,7 @@ export async function saveArticle(_: FormState, form: FormData): Promise<FormSta
   const id = str(form, "id"), title = str(form, "title"), body = String(form.get("body") ?? "").trim(), vis = str(form, "visibility"), date = str(form, "published_at");
   if (!title || !body) return { error: "Indiquez un titre et un texte." };
   if (!["public", "members"].includes(vis)) return { error: "Choisissez qui peut lire l'article." };
-  const vals = [title, body, vis, form.get("published") === "on" ? "published" : "draft", isDate(date) ? date : new Date().toISOString().slice(0, 10)];
+  const vals = [title, body, vis, form.get("published") === "on" ? "published" : "draft", isDate(date) ? date : today()];
   let aid = id;
   if (isUuid(id)) await q("update articles set title=$2, body=$3, visibility=$4, status=$5, published_at=$6 where id=$1", [id, ...vals]);
   else {

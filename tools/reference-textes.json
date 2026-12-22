@@ -910,7 +910,8 @@
   "· créée le",
   "‹date›",
   "Offre",
-  "Actuelle :",
+  "Actuelle",
+  ":",
   "Offre Nutrition",
   "depuis le",
   "‹date›",
@@ -953,7 +954,11 @@
   "Renvoyer l'invitation",
   "Suspendre l'accès",
   "Archiver",
-  "Mot de passe perdu : la patiente utilise « Mot de passe oublié » sur la page de connexion. Suspendre ou archiver déconnecte la patiente immédiatement. La suppression définitive des données se fera à la demande de la patiente (droit à l'effacement), selon la durée de conservation à valider."
+  "Mot de passe perdu : la patiente utilise « Mot de passe oublié » sur la page de connexion. Suspendre ou archiver déconnecte la patiente immédiatement.",
+  "Supprimer définitivement",
+  "À faire quand la patiente demande l'effacement de ses données. Son compte, ses offres, son rendez-vous, ses favoris et sa liste de courses sont effacés, sans retour possible. Seule une preuve de son acceptation des conditions est gardée 5 ans, sans son nom.",
+  "Pour confirmer, écrivez : Inès Morel",
+  "Supprimer définitivement"
  ],
  "/admin/recettes · Manon": [
   "titre : Recettes · GM Sport et Nutrition",
@@ -1571,7 +1576,7 @@
   "Offre Nutrition",
   "Votre offre",
   "60 € / mois",
-  "Le bilan, puis 1 suivi par mois (cabinet ou visio)",
+  "1 suivi par mois (cabinet ou visio)",
   "Banque de recettes et liste de courses",
   "Contact WhatsApp avec Manon",
   "Engagement 3 mois : 180 € en une fois ou chaque mois",
@@ -1615,7 +1620,7 @@
   "Changer d'offre ou ajouter un service. Touchez « Je suis intéressée » : Manon vous recontacte pour en parler. Rien n'est payé ici.",
   "Offre Nutrition",
   "60 € / mois",
-  "Le bilan, puis 1 suivi par mois (cabinet ou visio)",
+  "1 suivi par mois (cabinet ou visio)",
   "Banque de recettes et liste de courses",
   "Contact WhatsApp avec Manon",
   "Engagement 3 mois : 180 € en une fois ou chaque mois",
@@ -2112,7 +2117,7 @@
  "offres en base": [
   "{\"code\":\"suivi\",\"name\":\"Consultation à l'unité\",\"price_cents\":5000,\"billing_unit\":\"consultation\",\"commitment_months\":null,\"upfront_price_cents\":null,\"upfront_months\":null,\"highlights\":[\"Une consultation au cabinet de La Garde ou en visio\",\"Sans l'application\"]}",
   "{\"code\":\"decouverte\",\"name\":\"Mois offert après le bilan\",\"price_cents\":0,\"billing_unit\":\"offert\",\"commitment_months\":null,\"upfront_price_cents\":null,\"upfront_months\":null,\"highlights\":[\"30 jours d'accès à l'application après votre bilan\"]}",
-  "{\"code\":\"f1\",\"name\":\"Offre Nutrition\",\"price_cents\":6000,\"billing_unit\":\"mois\",\"commitment_months\":3,\"upfront_price_cents\":18000,\"upfront_months\":3,\"highlights\":[\"Le bilan, puis 1 suivi par mois (cabinet ou visio)\",\"Banque de recettes et liste de courses\",\"Contact WhatsApp avec Manon\",\"Engagement 3 mois : 180 € en une fois ou chaque mois\"]}",
+  "{\"code\":\"f1\",\"name\":\"Offre Nutrition\",\"price_cents\":6000,\"billing_unit\":\"mois\",\"commitment_months\":3,\"upfront_price_cents\":18000,\"upfront_months\":3,\"highlights\":[\"1 suivi par mois (cabinet ou visio)\",\"Banque de recettes et liste de courses\",\"Contact WhatsApp avec Manon\",\"Engagement 3 mois : 180 € en une fois ou chaque mois\"]}",
   "{\"code\":\"f2\",\"name\":\"Offre All in\",\"price_cents\":9000,\"billing_unit\":\"mois\",\"commitment_months\":3,\"upfront_price_cents\":27000,\"upfront_months\":3,\"highlights\":[\"Tout le contenu de l'offre Nutrition\",\"Vidéos de 10 à 30 min : cardio, renforcement, étirements\",\"2 séances collectives par mois en visio\",\"Engagement 3 mois : 270 € en une fois ou chaque mois\"]}",
   "{\"code\":\"f3\",\"name\":\"Recettes + sport\",\"price_cents\":2000,\"billing_unit\":\"mois\",\"commitment_months\":null,\"upfront_price_cents\":9000,\"upfront_months\":6,\"highlights\":[\"Pour garder le rythme une fois votre suivi terminé\",\"Toutes les recettes et la liste de courses\",\"Les vidéos de 10 à 30 min, sans séance en direct\",\"Sans engagement, ou 90 € pour 6 mois\"]}"
  ]

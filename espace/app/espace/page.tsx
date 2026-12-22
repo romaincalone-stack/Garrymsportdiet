@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { requirePatient } from "@/lib/auth";
 import { patientAccess, getSettings } from "@/lib/data";
 import { one, q } from "@/lib/db";
-import { frDateTime, daysUntil, LOCATIONS, MEALS } from "@/lib/format";
+import { latestRecipe } from "@/lib/recipes";
+import { frDate, frDateTime, daysUntil, LOCATIONS, MEALS } from "@/lib/format";
 import { ICal, IGift, IChat, IBowl, IBook, ICart } from "@/components/icons";
 import { Legal } from "@/components/patient";
 
@@ -14,18 +15,22 @@ export default async function Page() {
   const [access, s] = await Promise.all([patientAccess(u.id), getSettings()]);
   const [rdv, latest, listCount] = await Promise.all([
     one<{ starts_at: Date; location: string }>("select starts_at, location from appointments where patient_id = $1 and starts_at > now()", [u.id]),
-    one<{ slug: string; title: string; meal_type: string }>("select slug, title, meal_type from recipes where status = 'published' and publish_at <= now() order by publish_at desc limit 1"),
+    latestRecipe(),
     q<{ n: number }>("select count(*)::int n from shopping_list_items where patient_id = $1", [u.id])
   ]);
-  const gift = access.sub?.plan_code === "decouverte" && access.sub.end_date ? Math.max(0, daysUntil(access.sub.end_date)) : null;
+  const sub = access.sub, gift = sub?.phase === "en_cours" && sub.billing_unit === "offert" && sub.end_date ? daysUntil(sub.end_date) : null;
 
   return (
     <>
       <h1>Bonjour {u.first_name}</h1>
-      <p className="muted">{access.sub ? `Votre offre : ${access.sub.plan_name}` : "Aucune offre active pour le moment."}</p>
+      <p className="muted">{!sub || sub.phase === "terminee" ? "Aucune offre active pour le moment." : sub.phase === "a_venir" ? `Votre offre : ${sub.plan_name}, à partir du ${frDate(sub.start_date)}` : `Votre offre : ${sub.plan_name}`}</p>
+
+      {sub?.phase === "terminee" && sub.end_date && (
+        <div className="notice"><IGift /><span><b>Votre offre est terminée depuis le {frDate(sub.end_date)}</b> ({sub.plan_name}). Pour retrouver vos contenus, dites à Manon quelle offre vous intéresse. <Link href="/espace/offres">Voir les offres</Link></span></div>
+      )}
 
       {gift !== null && (
-        <div className="notice"><IGift /><span><b>Mois offert après votre bilan</b> : encore {gift} jour{gift > 1 ? "s" : ""} d&apos;accès. <Link href="/espace/offres">Voir la suite</Link></span></div>
+        <div className="notice"><IGift /><span><b>Mois offert après votre bilan</b> : {gift > 0 ? <>encore {gift} jour{gift > 1 ? "s" : ""} d&apos;accès</> : <>dernier jour d&apos;accès aujourd&apos;hui</>}. <Link href="/espace/offres">Voir la suite</Link></span></div>
       )}
 
       <section className="card raised" aria-labelledby="rdv-t">

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { q, one } from "@/lib/db";
 import { requirePatient, audit } from "@/lib/auth";
 import { patientAccess } from "@/lib/data";
+import { publishedRecipe } from "@/lib/recipes";
 import { hashPassword, verifyPassword, passwordProblem } from "@/lib/crypto";
 import { destroyAllSessions, revokeLinks } from "@/lib/session";
 import { isUuid } from "@/lib/format";
@@ -12,10 +13,7 @@ import type { FormState } from "@/components/state-form";
 
 async function recipeFor(patientId: string, recipeId: string) {
   if (!isUuid(recipeId)) throw new Error("Recette non disponible.");
-  const access = await patientAccess(patientId);
-  const r = await one<{ id: string; preview: boolean }>(
-    `select r.id, r.id in (select id from recipes where status = 'published' and publish_at <= now() order by publish_at desc limit 3) preview
-       from recipes r where r.id = $1 and r.status = 'published' and r.publish_at <= now()`, [recipeId]);
+  const [access, r] = await Promise.all([patientAccess(patientId), publishedRecipe(recipeId)]);
   if (!r || !(access.can("recettes") || r.preview)) throw new Error("Recette non disponible.");
   return r;
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
+import { today } from "@/lib/format";
 import { getPlans } from "@/lib/data";
 import { StateForm } from "@/components/state-form";
 import { Field, Select, Check } from "@/components/ui";
@@ -25,7 +26,7 @@ export default async function Page() {
             <Field id="email" label="Email" type="email" required autoComplete="off" />
             <Field id="phone" label="Téléphone (facultatif)" type="tel" autoComplete="off" />
             <Select id="plan" label="Offre" defaultValue="decouverte" required><PlanOptions plans={plans} /></Select>
-            <Field id="start_date" label="Début" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required />
+            <Field id="start_date" label="Début" type="date" defaultValue={today()} required />
             <Field id="end_date" label="Fin (facultatif)" type="date" hint="Vide : 30 jours pour le mois offert, fin de l'engagement pour Nutrition et All in." />
           </div>
           <Check id="send" label="Envoyer l'email d'invitation maintenant" defaultChecked />

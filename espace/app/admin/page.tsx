@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { q } from "@/lib/db";
-import { frDate, frDateTime, LOCATIONS } from "@/lib/format";
+import { daysUntil, frDate, frDateTime, LOCATIONS } from "@/lib/format";
 import { getPlans, getSettings } from "@/lib/data";
 import { handleOfferRequest } from "./actions";
 import { purgeExpired } from "@/lib/retention";
@@ -18,7 +18,7 @@ export default async function Page() {
       `select r.id, r.patient_id, p.first_name, p.last_name, r.offer, r.created_at from offer_requests r join profiles p on p.id = r.patient_id where r.handled_at is null order by r.created_at`),
     q<{ id: string; first_name: string; last_name: string; plan_code: string; end_date: Date }>(
       `select p.id, p.first_name, p.last_name, s.plan_code, s.end_date from subscriptions s join profiles p on p.id = s.patient_id
-        where s.status = 'active' and p.status = 'active' and s.end_date between current_date and current_date + 14 order by s.end_date`),
+        where s.status = 'active' and p.status = 'active' and s.end_date between current_date - 30 and current_date + 14 order by s.end_date`),
     q<{ id: string; first_name: string; last_name: string }>(
       `select id, first_name, last_name from profiles where role = 'patient' and status = 'active' and password_hash is null order by created_at`),
     q<{ id: string; first_name: string; last_name: string; starts_at: Date; location: string }>(
@@ -49,7 +49,7 @@ export default async function Page() {
         ))}
         {ending.map(e => (
           <div key={e.id} className="row between" style={{ padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
-            <span><Link href={`/admin/patientes/${e.id}`}>{e.first_name} {e.last_name}</Link> : {offerName(e.plan_code)} se termine le {frDate(e.end_date)}</span>
+            <span><Link href={`/admin/patientes/${e.id}`}>{e.first_name} {e.last_name}</Link> : {offerName(e.plan_code)} {daysUntil(e.end_date) < 0 ? "est terminée depuis le" : "se termine le"} {frDate(e.end_date)}</span>
           </div>
         ))}
         {pendingInv.map(p => (

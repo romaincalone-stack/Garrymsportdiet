@@ -9,5 +9,6 @@ export async function purgeExpired() {
   await q("delete from audit_log where at < now() - interval '1 year'");
   await q("delete from sessions where expires_at < now()");
   await q("delete from rate_limits where window_start < now() - interval '24 hours'");
+  await q("delete from consent_proofs where deleted_at < now() - interval '5 years'");
   await q("delete from auth_tokens where expires_at < now() - interval '30 days'");
 }

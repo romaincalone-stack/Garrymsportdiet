@@ -4,12 +4,12 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { one, q } from "@/lib/db";
 import { getPlans, getSettings } from "@/lib/data";
-import { frDate, frDateTime, isUuid, LOCATIONS, STATUS } from "@/lib/format";
+import { daysUntil, frDate, frDateTime, isUuid, today, LOCATIONS, STATUS } from "@/lib/format";
 import { StateForm } from "@/components/state-form";
 import { Field, Select } from "@/components/ui";
 import { Submit } from "@/components/submit";
 import { PlanOptions } from "@/components/plan-options";
-import { updatePatient, changePlan, setAppointment, resendInvitation, setStatus, handleOfferRequest } from "../../actions";
+import { deletePatient, updatePatient, changePlan, setAppointment, resendInvitation, setStatus, handleOfferRequest } from "../../actions";
 
 export const metadata: Metadata = { title: "Fiche patiente" };
 
@@ -18,7 +18,6 @@ const paris = (d: Date) => {
   const g = (t: string) => parts.find(p => p.type === t)?.value ?? "";
   return { date: `${g("year")}-${g("month")}-${g("day")}`, time: `${g("hour")}:${g("minute")}` };
 };
-const iso = (d: Date | null) => d ? new Date(d).toISOString().slice(0, 10) : "";
 
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cree?: string; invitation?: string; email?: string }> }) {
   await requireAdmin();
@@ -58,12 +57,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <section className="card" aria-labelledby="plan-t">
         <h2 id="plan-t">Offre</h2>
-        <p>{sub ? <>Actuelle : <b>{name(sub.plan_code)}</b> depuis le {frDate(sub.start_date)}{sub.end_date ? `, jusqu'au ${frDate(sub.end_date)}` : ""}{sub.commitment_end ? " (engagement)" : ""}</> : "Aucune offre active."}</p>
+        <p>{sub ? <>{sub.end_date && daysUntil(sub.end_date) < 0 ? "Terminée" : daysUntil(sub.start_date) > 0 ? "Prévue" : "Actuelle"} : <b>{name(sub.plan_code)}</b> {daysUntil(sub.start_date) > 0 ? "à partir du" : "depuis le"} {frDate(sub.start_date)}{sub.end_date ? `, jusqu'au ${frDate(sub.end_date)}` : ""}{sub.commitment_end ? " (engagement)" : ""}</> : "Aucune offre active."}</p>
         <StateForm action={changePlan}>
           <input type="hidden" name="id" value={p.id} />
           <div className="formgrid">
             <Select id="plan" label="Nouvelle offre" defaultValue={sub?.plan_code ?? "f1"}><PlanOptions plans={plans} /></Select>
-            <Field id="start_date" label="À partir du" type="date" defaultValue={new Date().toISOString().slice(0, 10)} required />
+            <Field id="start_date" label="À partir du" type="date" defaultValue={today()} required />
             <Field id="end_date" label="Jusqu'au (facultatif)" type="date" hint="Vide : calculée selon l'offre." />
           </div>
           <Submit className="btn">Enregistrer l&apos;offre</Submit>
@@ -112,7 +111,16 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             : <form action={setStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="active" /><Submit className="btn">Réactiver</Submit></form>}
           {p.status !== "archivee" && <form action={setStatus}><input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="archivee" /><Submit className="btn line">Archiver</Submit></form>}
         </div>
-        <p className="muted" style={{ fontSize: 14, marginTop: 10 }}>Mot de passe perdu : la patiente utilise « Mot de passe oublié » sur la page de connexion. Suspendre ou archiver déconnecte la patiente immédiatement. La suppression définitive des données se fera à la demande de la patiente (droit à l&apos;effacement), selon la durée de conservation à valider.</p>
+        <p className="muted" style={{ fontSize: 14, marginTop: 10 }}>Mot de passe perdu : la patiente utilise « Mot de passe oublié » sur la page de connexion. Suspendre ou archiver déconnecte la patiente immédiatement.</p>
+        <details style={{ marginTop: 12 }}>
+          <summary>Supprimer définitivement</summary>
+          <p style={{ marginTop: 10 }}>À faire quand la patiente demande l&apos;effacement de ses données. Son compte, ses offres, son rendez-vous, ses favoris et sa liste de courses sont effacés, sans retour possible. Seule une preuve de son acceptation des conditions est gardée 5 ans, sans son nom.</p>
+          <StateForm action={deletePatient}>
+            <input type="hidden" name="id" value={p.id} />
+            <Field id="confirm_name" label={`Pour confirmer, écrivez : ${p.first_name} ${p.last_name}`} autoComplete="off" required />
+            <Submit className="btn line">Supprimer définitivement</Submit>
+          </StateForm>
+        </details>
       </section>
     </>
   );

@@ -22,7 +22,7 @@ export default async function Page() {
         <h2 id="me-t">{u.first_name} {u.last_name}</h2>
         <p className="muted" style={{ margin: 0 }}>{u.email}</p>
         <p style={{ margin: "12px 0 0" }}>
-          {sub ? <>Offre : <b>{sub.plan_name}</b>{sub.end_date ? <>, jusqu&apos;au {frDate(sub.end_date)}</> : null}</> : "Aucune offre active."}
+          {sub?.phase === "terminee" && sub.end_date ? <>Offre : <b>{sub.plan_name}</b>, terminée depuis le {frDate(sub.end_date)}</> : sub ? <>Offre : <b>{sub.plan_name}</b>{sub.phase === "a_venir" ? <>, à partir du {frDate(sub.start_date)}</> : null}{sub.end_date ? <>, jusqu&apos;au {frDate(sub.end_date)}</> : null}</> : "Aucune offre active."}
         </p>
         <p style={{ margin: "8px 0 0" }}><Link href="/espace/offres">Mes offres</Link></p>
       </section>

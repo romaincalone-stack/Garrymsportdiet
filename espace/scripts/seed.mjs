@@ -20,7 +20,7 @@ const PLANS = [
   { code: "suivi", name: "Consultation à l'unité", price: 5000, unit: "consultation", sort: 1, highlights: ["Une consultation au cabinet de La Garde ou en visio", "Sans l'application"] },
   { code: "decouverte", name: "Mois offert après le bilan", price: 0, unit: "offert", sort: 2, public: false, highlights: ["30 jours d'accès à l'application après votre bilan"] },
   { code: "f1", name: "Offre Nutrition", price: 6000, unit: "mois", commit: 3, upfront: 18000, upfrontMonths: 3, sort: 3,
-    highlights: ["Le bilan, puis 1 suivi par mois (cabinet ou visio)", "Banque de recettes et liste de courses", "Contact WhatsApp avec Manon", "Engagement 3 mois : 180 € en une fois ou chaque mois"] },
+    highlights: ["1 suivi par mois (cabinet ou visio)", "Banque de recettes et liste de courses", "Contact WhatsApp avec Manon", "Engagement 3 mois : 180 € en une fois ou chaque mois"] },
   { code: "f2", name: "Offre All in", price: 9000, unit: "mois", commit: 3, upfront: 27000, upfrontMonths: 3, sort: 4,
     highlights: ["Tout le contenu de l'offre Nutrition", "Vidéos de 10 à 30 min : cardio, renforcement, étirements", "2 séances collectives par mois en visio", "Engagement 3 mois : 270 € en une fois ou chaque mois"] },
   { code: "f3", name: "Recettes + sport", price: 2000, unit: "mois", upfront: 9000, upfrontMonths: 6, sort: 5,
