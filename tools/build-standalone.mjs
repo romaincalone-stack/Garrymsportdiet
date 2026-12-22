@@ -3,8 +3,10 @@
 // Polices (site/fonts) et bibliothèques (site/vendor) sont intégrées aussi : rien n'est chargé par Internet.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 let site = readFileSync("site/index.html", "utf8");
-const dataURI = f => `data:image/${f.endsWith(".png") ? "png" : "jpeg"};base64,${readFileSync(`site/img/${f}`).toString("base64")}`;
-site = site.replace(/"img\/([a-z]+\.(?:jpg|png))"/g, (_, f) => `"${dataURI(f)}"`);
+// Fichier autonome : les versions AVIF des <picture> sont retirées, le JPEG intégré suffit (un chemin mort dans srcset effacerait la photo).
+site = site.replace(/<source type="image\/avif"[^>]*>/g, "");
+const dataURI = f => `data:image/${f.endsWith(".png") ? "png" : f.endsWith(".avif") ? "avif" : "jpeg"};base64,${readFileSync(`site/img/${f}`).toString("base64")}`;
+site = site.replace(/"img\/([a-z]+\.(?:jpg|png|avif))"/g, (_, f) => `"${dataURI(f)}"`);
 // Polices : fonts.css en ligne, fichiers woff2 en data URI ; scripts de site/vendor en ligne
 const fontsCss = readFileSync("site/fonts/fonts.css", "utf8").replace(/url\(([a-z0-9-]+\.woff2)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(`site/fonts/${f}`).toString("base64")})`);
 site = site.replace('<link rel="stylesheet" href="fonts/fonts.css">', () => `<style>${fontsCss}</style>`);

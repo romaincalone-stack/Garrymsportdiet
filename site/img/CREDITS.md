@@ -2,7 +2,7 @@
 
 Photos provisoires du prototype `site/`, issues de Wikimedia Commons sous licence libre. Elles seront remplacées par les photos de Manon avant toute mise en ligne.
 
-Fichiers redimensionnés à 1 280 px et recompressés, sans autre modification. Certaines montrent des personnes identifiables : la licence couvre le droit d'auteur, pas le droit à l'image, d'où l'usage limité au prototype privé.
+Fichiers redimensionnés à 1 280 px et recompressés, sans autre modification. Les fichiers `.avif` du même nom sont les mêmes photos dans un format plus léger ; `-tel` : recadrées pour le téléphone, `-moyen` : réduites (`tools/photos-avif.mjs`). Même auteur et même licence que l'original. Certaines montrent des personnes identifiables : la licence couvre le droit d'auteur, pas le droit à l'image, d'où l'usage limité au prototype privé.
 
 | Fichier | Œuvre | Auteur | Licence | Source |
 | --- | --- | --- | --- | --- |

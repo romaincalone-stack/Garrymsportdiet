@@ -257,7 +257,7 @@ body{font-weight:400}
 .toggle,.toggle button{border-radius:999px}
 .univers .go,.place a{border-radius:50%}
 .foot .giant{margin:60px 0 -10px;line-height:0}
-.foot .giant img{width:min(560px,80vw);opacity:.14;display:block}
+.foot .giant img{width:min(560px,80vw);height:auto;opacity:.14;display:block}
 @media (max-width:820px){.hero h1{font-size:clamp(2.4rem,11vw,4.2rem)}}
 /* ===== Surcharges v6.1 : dominante blanche, vert du logo, vert clair (retour de Romain, 2026-10-26) =====
    Blanc ~60 % (héros, manifeste, univers, journal), vert clair ~15 % (thématiques, cabinets),
@@ -471,6 +471,7 @@ button,.btn,.pill,summary{-webkit-user-select:none;user-select:none}
 .hero .ctas .btn{min-height:50px;font-size:12px;gap:14px}
 .hr{position:relative;height:min(70vh,640px);min-height:400px}
 .arch{position:absolute;margin:0;overflow:hidden;background:var(--brume)}
+.arch picture{display:contents}
 .arch img{display:block;width:100%;height:100%;object-fit:cover}
 .arch.a1{right:0;top:0;width:68%;height:100%;border-radius:999px 999px 32px 32px}
 .arch.a1 img{object-position:38% 50%}
@@ -540,8 +541,8 @@ button,.btn,.pill,summary{-webkit-user-select:none;user-select:none}
         </div>
       </div>
       <div class="hr" aria-hidden="true">
-        <figure class="arch a1"><img src="img/etirement.jpg" alt="" fetchpriority="high"><figcaption class="mono">Sur le terrain</figcaption></figure>
-        <figure class="arch a2"><img src="img/assiette.jpg" alt=""><figcaption class="mono">Dans l'assiette</figcaption></figure>
+        <figure class="arch a1"><picture><source type="image/avif" media="(max-width:900px)" srcset="img/etirement-tel.avif"><source type="image/avif" media="(min-width:1800px)" srcset="img/etirement.avif"><source type="image/avif" srcset="img/etirement-moyen.avif 1x, img/etirement.avif 1.5x"><img src="img/etirement.jpg" alt="" fetchpriority="high"></picture><figcaption class="mono">Sur le terrain</figcaption></figure>
+        <figure class="arch a2"><picture><source type="image/avif" media="(max-width:600px)" srcset="img/assiette-tel.avif"><source type="image/avif" media="(min-width:1800px)" srcset="img/assiette.avif"><source type="image/avif" srcset="img/assiette-moyen.avif 1x, img/assiette.avif 1.5x"><img src="img/assiette.jpg" alt=""></picture><figcaption class="mono">Dans l'assiette</figcaption></figure>
       </div>
     </div>
     <div class="scroll mono">Défilez pour explorer<i></i></div>
@@ -650,7 +651,7 @@ button,.btn,.pill,summary{-webkit-user-select:none;user-select:none}
       <div><span class="mono">Suivre</span><a href="https://www.instagram.com/garrymsportdiet/" target="_blank" rel="noopener">Instagram</a><a class="doctolib" href="#" target="_blank" rel="noopener">Doctolib</a></div>
       <div><span class="mono">Légal</span><a href="#" data-toast="Page à rédiger avant la mise en ligne.">Mentions légales</a><a href="#" data-toast="Page à rédiger avant la mise en ligne.">Confidentialité</a><a href="#" data-toast="Page à rédiger avant la mise en ligne.">CGV</a></div>
     </div>
-    <div class="giant" aria-hidden="true"><img src="img/logoclair.png" alt=""></div>
+    <div class="giant" aria-hidden="true"><img src="img/logoclair.png" alt="" width="640" height="422" loading="lazy"></div>
   </div>
   <div class="legal wrap mono"><span>© 2026 GM Sport et Nutrition · Manon Garrione</span><span>Prototype · photos provisoires Wikimedia Commons (CC BY / BY-SA), crédits dans img/CREDITS.md</span></div>
 </footer>
@@ -659,10 +660,11 @@ button,.btn,.pill,summary{-webkit-user-select:none;user-select:none}
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script>
-/* Photos provisoires (Wikimedia Commons, voir img/CREDITS.md). Une image absente laisse un fond uni. */
-const IMG = { course: "img/course.jpg", citrons: "img/citrons.jpg", assiette: "img/assiette.jpg", terrain: "img/terrain.jpg", yoga: "img/yoga.jpg", table: "img/table.jpg", etirement: "img/etirement.jpg", bilan: "img/bilan.jpg" };
+/* Photos provisoires (Wikimedia Commons, voir img/CREDITS.md), en AVIF ; le JPEG du même nom prend le relais sur un navigateur ancien.
+   Une image absente laisse un fond uni. Nouvelle photo : refaire aussi les versions AVIF (node tools/photos-avif.mjs). */
+const IMG = { citrons: "img/citrons.avif", assiette: "img/assiette.avif", terrain: "img/terrain.avif", yoga: "img/yoga.avif", table: "img/table.avif", etirement: "img/etirement.avif", bilan: "img/bilan.avif" };
 const DOCTOLIB = "https://www.doctolib.fr/dieteticien/toulon/manon-garrione";
-document.querySelectorAll("img[data-img]").forEach(i => { i.src = IMG[i.dataset.img]; i.loading = "lazy"; i.decoding = "async"; i.onerror = () => { i.style.visibility = "hidden"; }; });
+document.querySelectorAll("img[data-img]").forEach(i => { i.src = IMG[i.dataset.img]; i.loading = "lazy"; i.decoding = "async"; i.onerror = () => { if (/\.avif$/.test(i.src)) i.src = i.src.replace(/avif$/, "jpg"); else i.style.visibility = "hidden"; }; });
 document.querySelectorAll(".doctolib").forEach(a => a.href = DOCTOLIB);
 window.REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 window.TOUCH = matchMedia("(hover: none), (pointer: coarse)").matches;
