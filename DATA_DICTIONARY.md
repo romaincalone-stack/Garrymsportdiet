@@ -7,7 +7,7 @@ Conservation par défaut des données personnelles : durée de la relation + 3 a
 
 ## Étape 1 : tables créées (2026-11-24)
 
-Source de vérité : `espace/db/migrations/001_etape1.sql` à `005_suppression.sql`. Écarts avec le modèle proposé plus bas :
+Source de vérité : `espace/db/migrations/001_etape1.sql` à `006_offres_par_dates.sql`. Écarts avec le modèle proposé plus bas :
 
 - **Pas de `auth.users` ni de RLS** : l'authentification est dans l'application. `profiles` porte `password_hash` (scrypt), `totp_secret_enc` (secret de double authentification chiffré AES-256-GCM avec `APP_SECRET`), `totp_enabled`, `totp_last_step` (anti-rejeu), `failed_logins`, `locked_until` (depuis la migration 004 : échecs du code à 6 chiffres seulement ; les essais de mot de passe sont dans `rate_limits`). Le contrôle d'accès se fait côté serveur (`requirePatient`, `requireAdmin`, `patientAccess(id).can(clé)`) ; `has_feature()` n'existe pas en SQL.
 - `profiles.terms_version`, `profiles.terms_accepted_at` : version des conditions d'utilisation acceptées à l'activation et date (preuve ; conservée 5 ans après la suppression du compte selon `legal/confidentialite-espace.md`).
@@ -16,7 +16,7 @@ Source de vérité : `espace/db/migrations/001_etape1.sql` à `005_suppression.s
 - `auth_tokens` : invitations (7 jours) et réinitialisations (1 heure), `token_hash`, `kind`, `used_at`. P. Usage unique.
 - `rate_limits` (004) : essais récents de connexion, de code et de demande de lien. `key` (empreinte HMAC de l'adresse internet ou de l'email saisi, jamais en clair), compteur et début de période. P (empreinte). 24 heures.
 - `consent_proofs` (005) : ce qui reste d'une patiente supprimée : `email_hash` (empreinte HMAC), `terms_version`, `accepted_at`, `deleted_at`. P (empreinte). 5 ans.
-- `subscriptions` : l'offre d'une patiente se lit par ses dates, au calendrier de Paris (`getSubscription`, `phase` : `en_cours`, `a_venir`, `terminee`) ; les contenus se ferment le lendemain de `end_date`.
+- `subscriptions` : l'offre d'une patiente se lit dans la vue `offers` (006), par ses dates au calendrier de Paris (`phase` : `en_cours`, `a_venir`, `terminee` ; `rang` = 1 : celle à afficher ; fin réelle la veille de l'offre suivante) ; la colonne `status` n'est plus lue ; les contenus se ferment le lendemain de `end_date`.
 - `plans` : prix en centimes (`price_cents`), `billing_unit` (`consultation`, `mois`, `offert`), `commitment_months`, `upfront_price_cents`, `upfront_months`, `public`, `highlights` (points forts affichés dans « Mes offres »).
 - `appointments` : une ligne par patiente (`starts_at`, `location` : `visio`, `la_garde`, `domicile`), **jamais le motif**.
 - `offer_requests` : + `handled_by`.

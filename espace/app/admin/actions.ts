@@ -79,7 +79,11 @@ export async function changePlan(_: FormState, form: FormData): Promise<FormStat
   const end = endIn || defaultEnd(start, plan);
   if (end && end < start) return { error: "La date de fin précède la date de début." };
   await tx(async c => {
-    await c.query("update subscriptions set status = 'terminee', end_date = least(coalesce(end_date, $2::date), $2::date) where patient_id = $1 and status = 'active'", [id, start]);
+    await c.query("select 1 from profiles where id = $1 for update", [id]); // deux enregistrements en même temps passent l'un après l'autre
+    // Une offre préparée et pas encore commencée est remplacée ; une offre commencée à cette date ou après est annulée.
+    // Celle d'avant n'est pas modifiée : la vue offers l'arrête la veille du début de la nouvelle.
+    await c.query("delete from subscriptions where patient_id = $1 and start_date > $2", [id, today()]);
+    await c.query("update subscriptions set end_date = $2::date - 1 where patient_id = $1 and start_date >= $2", [id, start]);
     await c.query("insert into subscriptions (patient_id, plan_code, start_date, end_date, commitment_end, created_by) values ($1,$2,$3,$4,$5,$6)",
       [id, plan.code, start, end, plan.commitment_months ? end : null, me.id]);
   });
@@ -140,7 +144,7 @@ export async function setStatus(form: FormData) {
  */
 export async function deletePatient(_: FormState, form: FormData): Promise<FormState> {
   const me = await requireAdmin();
-  const id = str(form, "id"), flat = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  const id = str(form, "id"), flat = (s: string) => s.normalize("NFD").replace(/[’‘`]/g, "'").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
   const p = isUuid(id) ? await one<{ name: string }>("select first_name || ' ' || last_name name from profiles where id = $1 and role = 'patient'", [id]) : null;
   if (!p) return { error: "Patiente inconnue." };
   if (flat(str(form, "confirm_name")) !== flat(p.name)) return { error: `Rien n'est supprimé : écrivez exactement « ${p.name} » pour confirmer.` };

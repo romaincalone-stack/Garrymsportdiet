@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { one, q } from "@/lib/db";
-import { getPlans, getSettings } from "@/lib/data";
-import { daysUntil, frDate, frDateTime, isUuid, today, LOCATIONS, STATUS } from "@/lib/format";
+import { getPlans, getSettings, getSubscription } from "@/lib/data";
+import { frDate, frDateTime, isUuid, today, LOCATIONS, STATUS } from "@/lib/format";
 import { StateForm } from "@/components/state-form";
 import { Field, Select } from "@/components/ui";
 import { Submit } from "@/components/submit";
@@ -19,6 +19,8 @@ const paris = (d: Date) => {
   return { date: `${g("year")}-${g("month")}-${g("day")}`, time: `${g("hour")}:${g("minute")}` };
 };
 
+const PHASE = { en_cours: "Actuelle", a_venir: "Prévue", terminee: "Terminée" };
+
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cree?: string; invitation?: string; email?: string }> }) {
   await requireAdmin();
   const [{ id }, sp] = await Promise.all([params, searchParams]);
@@ -28,11 +30,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!p) notFound();
   const [plans, s, sub, history, rdv, requests] = await Promise.all([
     getPlans(), getSettings(),
-    one<{ plan_code: string; start_date: Date; end_date: Date | null; commitment_end: Date | null }>("select plan_code, start_date, end_date, commitment_end from subscriptions where patient_id = $1 and status = 'active'", [id]),
-    q<{ plan_code: string; start_date: Date; end_date: Date | null; status: string }>("select plan_code, start_date, end_date, status from subscriptions where patient_id = $1 order by start_date desc, created_at desc", [id]),
+    getSubscription(id),
+    q<{ plan_code: string; start_date: Date; end_date: Date | null; phase: keyof typeof PHASE; rang: number }>("select plan_code, start_date, end_date, phase, rang::int from offers where patient_id = $1 order by start_date desc", [id]),
     one<{ starts_at: Date; location: string }>("select starts_at, location from appointments where patient_id = $1", [id]),
     q<{ id: string; offer: string; created_at: Date; handled_at: Date | null }>("select id, offer, created_at, handled_at from offer_requests where patient_id = $1 order by created_at desc", [id])
   ]);
+  const next = history.find(h => h.phase === "a_venir" && h.rang > 1);
   const name = (c: string) => plans.find(x => x.code === c)?.name ?? s.extra_offers?.find(o => o.code === c)?.name ?? c;
   const r = rdv ? paris(new Date(rdv.starts_at)) : null;
 
@@ -57,7 +60,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       <section className="card" aria-labelledby="plan-t">
         <h2 id="plan-t">Offre</h2>
-        <p>{sub ? <>{sub.end_date && daysUntil(sub.end_date) < 0 ? "Terminée" : daysUntil(sub.start_date) > 0 ? "Prévue" : "Actuelle"} : <b>{name(sub.plan_code)}</b> {daysUntil(sub.start_date) > 0 ? "à partir du" : "depuis le"} {frDate(sub.start_date)}{sub.end_date ? `, jusqu'au ${frDate(sub.end_date)}` : ""}{sub.commitment_end ? " (engagement)" : ""}</> : "Aucune offre active."}</p>
+        <p>{sub ? <>{PHASE[sub.phase]} : <b>{name(sub.plan_code)}</b> {sub.phase === "a_venir" ? "à partir du" : "depuis le"} {frDate(sub.start_date)}{sub.end_date ? `, jusqu'au ${frDate(sub.end_date)}` : ""}{sub.commitment_end ? " (engagement)" : ""}</> : "Aucune offre active."}</p>
+        {next && <p>Prévue ensuite : <b>{name(next.plan_code)}</b> à partir du {frDate(next.start_date)}. Enregistrer une autre offre la remplace.</p>}
         <StateForm action={changePlan}>
           <input type="hidden" name="id" value={p.id} />
           <div className="formgrid">
@@ -67,7 +71,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </div>
           <Submit className="btn">Enregistrer l&apos;offre</Submit>
         </StateForm>
-        {history.length > 1 && <details style={{ marginTop: 12 }}><summary>Historique</summary><ul>{history.map((h, i) => <li key={i}>{name(h.plan_code)} : {frDate(h.start_date)} → {h.end_date ? frDate(h.end_date) : "sans fin"} ({h.status})</li>)}</ul></details>}
+        {history.length > 1 && <details style={{ marginTop: 12 }}><summary>Historique</summary><ul>{history.map((h, i) => <li key={i}>{name(h.plan_code)} : {frDate(h.start_date)} → {h.end_date ? frDate(h.end_date) : "sans fin"} ({PHASE[h.phase].toLowerCase()})</li>)}</ul></details>}
       </section>
 
       <section className="card" aria-labelledby="rdv-t">

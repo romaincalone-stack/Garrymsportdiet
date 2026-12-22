@@ -48,9 +48,20 @@ try {
   const ch = (plan, debut) => appeler(BASE, `/admin/patientes/${p.id}`, act("changePlan"), { cookie: cAdm, champs: { id: p.id, plan, start_date: jour(debut), end_date: "" } });
   check((await ch("f2", 20)).texte.includes("Offre enregistrée"), "Manon prépare une offre All in dans 20 jours");
   check((await texte(pt, "/espace")).includes("Votre offre : Offre Nutrition"), "offre à venir : l'actuelle reste ouverte d'ici là");
-  t = await texte(ad, `/admin/patientes/${p.id}`); check(t.includes(`Prévue : Offre All in à partir du ${fr(20)}`), "la fiche de Manon indique « Prévue »");
+  t = await texte(ad, `/admin/patientes/${p.id}`); check(t.includes("Actuelle : Offre Nutrition") && t.includes(`Prévue ensuite : Offre All in à partir du ${fr(20)}`), "la fiche de Manon montre l'offre actuelle et la prévue");
+  t = await texte(ad, "/admin/patientes"); check(t.includes(`Offre Nutrition, puis Offre All in le ${fr(20)}`), "la liste de Manon montre l'offre en cours et la suivante");
+  // Offre préparée puis repoussée : la première date ne doit plus compter, sans trou ni chevauchement
+  await ch("f2", 40);
+  const le = async n => (await db.query("select plan_code from offers where patient_id = $1 and start_date <= $2 and (end_date is null or end_date >= $2)", [p.id, jour(n)])).rows.map(r => r.plan_code).join();
+  check(await le(25) === "f1" && await le(39) === "f1" && await le(40) === "f2", "offre préparée puis repoussée de J+20 à J+40 : l'actuelle continue jusque-là");
+  await ch("f3", 50);
+  check(await le(45) === "f1" && await le(50) === "f3" && (await un("select count(*)::int n from offers where patient_id = $1 and phase = 'a_venir'", [p.id])).n === 1, "offre préparée puis remplacée par une autre : une seule reste prévue");
+  await ch("f3", 70);
+  check(await le(60) === "f1" && await le(61) === "", "offre préparée après la fin de l'actuelle : l'actuelle garde sa date de fin");
   await ch("f3", 0);
   check((await texte(pt, "/espace")).includes("Votre offre : Recettes + sport"), "changement le jour même : immédiat");
+  await ch("f1", -5);
+  check((await texte(pt, "/espace")).includes("Votre offre : Offre Nutrition") && await le(-4) === "f1", "correction avec une date passée : la nouvelle offre l'emporte");
   await offre("f1", 5, 90);
   t = await texte(pt, "/espace"); check(t.includes(`Offre Nutrition, à partir du ${fr(5)}`), "première offre à venir : date de début affichée");
 
@@ -65,6 +76,12 @@ try {
   await appeler(BASE, "/espace/recettes", act("toggleFavorite"), { cookie: c, champs: { recipe: fermee }, etat: false });
   check((await un("select count(*)::int n from favorites where patient_id = $1", [p.id])).n === 3, "aperçu : une recette fermée reste fermée, même par requête directe");
 
+  // ---------- Effacements automatiques (à l'ouverture du tableau de bord) ----------
+  await db.query("insert into rate_limits (key, window_start) values ('vieux', now() - interval '25 hours'), ('recent', now())");
+  await db.query("insert into consent_proofs (email_hash, accepted_at, deleted_at) values ('vieux', now() - interval '6 years', now() - interval '61 months')");
+  await ad.goto(BASE + "/admin");
+  check((await un("select (select count(*) from rate_limits where key = 'vieux')::int + (select count(*) from consent_proofs)::int n")).n === 0 && (await un("select count(*)::int n from rate_limits where key = 'recent'")).n === 1, "effacement automatique : essais après 24 h, preuves après 5 ans, rien d'autre");
+
   // ---------- Suppression définitive ----------
   await db.query("update profiles set terms_version = 'v1', terms_accepted_at = now() - interval '100 days' where id = $1", [p.id]);
   const nom = `${p.first_name} ${p.last_name}`, autres = (await un("select count(*)::int n from profiles")).n;
@@ -72,7 +89,8 @@ try {
   await ad.fill("#confirm_name", "Quelqu'un d'autre"); await ad.click("button:has-text('Supprimer définitivement')"); await ad.locator("text=Rien n'est supprimé").waitFor();
   check((await un("select count(*)::int n from profiles where id = $1", [p.id])).n === 1, "suppression : un mauvais nom ne supprime rien");
   await ad.locator("section", { hasText: "Compte" }).last().screenshot({ path: path.join(shots, "suppression-compte.png") });
-  await ad.fill("#confirm_name", nom.toLowerCase()); await ad.click("button:has-text('Supprimer définitivement')"); await ad.waitForURL(/supprimee=1/);
+  await db.query("update profiles set last_name = $2 where id = $1", [p.id, "D'Angélo"]); // apostrophe courbe et accents : écrits comme sur un iPhone
+  await ad.fill("#confirm_name", `${p.first_name} D’Angelo`.toLowerCase()); await ad.click("button:has-text('Supprimer définitivement')"); await ad.waitForURL(/supprimee=1/);
   const tables = (await db.query("select c.table_name t, c.column_name k from information_schema.columns c join information_schema.tables x using (table_schema, table_name) where c.table_schema = 'public' and x.table_type = 'BASE TABLE' and c.column_name in ('patient_id', 'user_id')")).rows;
   let reste = 0; for (const { t: tb, k } of tables) reste += (await un(`select count(*)::int n from ${tb} where ${k} = $1`, [p.id])).n;
   const preuve = await un("select * from consent_proofs");

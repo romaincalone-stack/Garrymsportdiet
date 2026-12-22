@@ -30,20 +30,10 @@ export const getSettings = cache(async (): Promise<Settings> => {
 });
 
 export type Subscription = { plan_code: string; plan_name: string; start_date: Date; end_date: Date | null; commitment_end: Date | null; billing_unit: string; phase: "en_cours" | "a_venir" | "terminee" };
-/**
- * Offre d'une patiente à la date du jour (à Paris) : celle en cours ; à défaut, la prochaine déjà enregistrée ; à défaut, la dernière terminée.
- * Seules les dates comptent : une offre enregistrée pour plus tard ne remplace la précédente que le jour venu.
- */
+/** Offre d'une patiente aujourd'hui : celle en cours ; à défaut, la prochaine ; à défaut, la dernière terminée (vue offers, migration 006). */
 export const getSubscription = cache((patientId: string) =>
-  one<Subscription>(`with s as (
-      select s.*, case when s.start_date > t.d then 'a_venir' when s.end_date < t.d then 'terminee' else 'en_cours' end phase
-        from subscriptions s, (select (now() at time zone 'Europe/Paris')::date d) t
-       where s.patient_id = $1 and (s.end_date is null or s.end_date >= s.start_date))
-    select s.plan_code, p.name plan_name, s.start_date, s.end_date, s.commitment_end, p.billing_unit, s.phase
-      from s join plans p on p.code = s.plan_code
-     order by case s.phase when 'en_cours' then 0 when 'a_venir' then 1 else 2 end,
-              case when s.phase = 'a_venir' then s.start_date end, case when s.phase = 'terminee' then s.end_date end desc, s.start_date desc, s.created_at desc
-     limit 1`, [patientId]));
+  one<Subscription>(`select o.plan_code, p.name plan_name, o.start_date, o.end_date, o.commitment_end, p.billing_unit, o.phase
+      from offers o join plans p on p.code = o.plan_code where o.patient_id = $1 and o.rang = 1`, [patientId]));
 
 /** Accès d'une patiente : formule active, fonctionnalités, et offre la moins chère pour débloquer une fonctionnalité. */
 export async function patientAccess(patientId: string) {
