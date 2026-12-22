@@ -17,7 +17,9 @@ for (const f of ["index.html", "assiette.html"]) {
   src.forEach((l, i) => { if (/^\s*(\/\/|\/\*|<!--)/.test(l)) return; for (const [re, quoi] of RULES) if (re.test(l)) restes.push([`${site}/${f}:${i + 1}`, quoi, l.match(re)[0].replace(/^>|<$/g, "")]); });
 }
 // Textes juridiques : tout passage entre crochets, sauf les liens [texte](adresse).
-for (const f of fs.readdirSync(legal).filter(f => f.endsWith(".md"))) lignes(path.join(legal, f)).forEach((l, i) => { for (const m of l.matchAll(/\[[^\][]+\](?!\()/g)) restes.push([`${legal}/${f}:${i + 1}`, "texte juridique à compléter", m[0]]); });
+for (const f of fs.readdirSync(legal).filter(f => f.endsWith(".md"))) lignes(path.join(legal, f)).forEach((l, i) => { for (const m of l.matchAll(/\[[^\][]+\](?!\()/g)) restes.push([`${legal}/${f}:${i + 1}`, "texte juridique à compléter", m[0]]);
+  // Décision du 2026-12-22 : les contenus se ferment le lendemain de la fin d'offre. Un texte qui promet autre chose bloque la publication.
+  if (/reste (?:lisible|accessible) pendant/i.test(l)) restes.push([`${legal}/${f}:${i + 1}`, "contredit l'application (fin d'offre)", l.match(/.{0,30}reste (?:lisible|accessible) pendant.{0,30}/i)[0]]); });
 if (!restes.length) { console.log("Contenu : rien de provisoire."); process.exit(0); }
 console.log(`Contenu provisoire : ${restes.length} passage(s) à régler avant la mise en ligne.`);
 for (const [ou, quoi, t] of restes) console.log(`  ${ou} · ${quoi} · ${t.trim().slice(0, 90)}`);

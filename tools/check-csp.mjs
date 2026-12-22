@@ -1,5 +1,6 @@
 // En-têtes de sécurité (STANDARDS.md, S5) : chaque page fonctionne avec sa règle CSP, sans aucun blocage, et un script injecté est refusé.
 // Vérifie aussi l'appareil photo (Mon assiette seulement) et la mise en cache des fichiers du site. Prérequis et usage : comme check:securite.
+import crypto from "node:crypto";
 import { chromium } from "playwright";
 import { launchOptions } from "./browser.mjs";
 import { demarrer } from "./espace-serveur.mjs";
@@ -18,6 +19,10 @@ try {
   const pages = [["/", ""], ["/index.html", ""], ["/assiette.html", ""], ["/connexion", ""], ["/mot-de-passe-oublie", ""], ["/conditions", ""], ["/confidentialite", ""], ["/mentions-legales", ""], ["/inconnue", ""],
     ["/espace", P], ["/espace/recettes", P], [`/espace/recettes/${slug}`, P], ["/espace/courses", P], ["/espace/offres", P], ["/espace/profil", P], ["/espace/ressources", P], ...(art ? [[`/espace/ressources/${art}`, P]] : []),
     ["/admin", A], ["/admin/patientes", A], ["/admin/patientes/nouvelle", A], [`/admin/patientes/${pat}`, A], ["/admin/recettes", A], ["/admin/recettes/nouvelle", A], ["/admin/ressources", A], ["/admin/parametres", A], ...(N ? [["/admin", N]] : [])];
+  // Pages atteintes par un lien reçu ou une étape de connexion
+  const lien = async kind => { const t = crypto.randomBytes(24).toString("base64url"); await db.query("insert into auth_tokens (token_hash, user_id, kind, expires_at) values ($1,$2,$3, now() + interval '1 hour')", [crypto.createHash("sha256").update(t).digest("hex"), pat, kind]); return t; };
+  const rid = (await un("select id from recipes limit 1")).id, aid = (await un("select id from articles limit 1"))?.id, C = await session(manon, false);
+  pages.push([`/invitation/${await lien("invitation")}`, ""], [`/reinitialisation/${await lien("reinitialisation")}`, ""], ["/connexion/verification", C], ["/admin/securite", A], ["/admin/journal", A], ["/admin/articles/nouveau", A], [`/admin/recettes/${rid}`, A], ...(aid ? [[`/admin/articles/${aid}`, A]] : []));
   const codes = new Set();
   const visite = async ([url, cookie]) => {
     const c = await b.newContext({ viewport: { width: 390, height: 844 } }), soucis = [];

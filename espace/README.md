@@ -45,7 +45,7 @@ Règles de code : chaque page et chaque action serveur vérifie la session elle-
 
 ## Sécurité
 
-- Mots de passe : scrypt (N = 2^15), 10 caractères au moins ; par quart d'heure, 5 essais par email et 20 par adresse internet (`lib/limits.ts`, table `rate_limits`, empreintes effacées après 24 heures) ; deux calculs scrypt à la fois au plus (32 Mo chacun).
+- Mots de passe : scrypt (N = 2^15), 10 caractères au moins ; par quart d'heure, 5 essais par email et 20 par adresse internet (`lib/limits.ts`, table `rate_limits`, empreintes effacées après 24 heures) ; un seul calcul scrypt à la fois (32 Mo).
 - Sessions : jeton aléatoire dans un cookie `httpOnly`, `SameSite=Lax`, `Secure` en production ; seule son empreinte SHA-256 est en base. 30 jours pour une patiente, 12 heures pour Manon. Changement de mot de passe, suspension ou archivage : déconnexion des autres appareils.
 - Invitations (7 jours) et réinitialisations (1 heure) : à usage unique, empreinte seule en base. « Mot de passe oublié » répond pareil que le compte existe ou non.
 - Double authentification de Manon (TOTP) : obligatoire avant tout accès au back-office ; secret chiffré en base avec `APP_SECRET` ; un même code ne sert qu'une fois.
@@ -85,7 +85,7 @@ Ne pas ouvrir aux vraies patientes avant : politique de confidentialité et ment
 Ne pas déployer avant : contrat avec une plateforme gérée certifiée HDS pour les 6 activités (`INTEGRATIONS.md`), politique de confidentialité et mentions complétées (les `[crochets]` de `/confidentialite`), numéro ADELI ou RPPS saisi dans Réglages, liste « Profession » de `APP_SPEC.md` §8 relue.
 
 1. Sur la plateforme : une application Node.js 22 (dossier `espace`, commande de build `npm ci && npm run build`, commande de démarrage `npm start`, port fourni dans `PORT`) et une base PostgreSQL gérée, hébergées en France, sauvegardes activées.
-2. Variables d'environnement (valeurs dans la console de la plateforme, jamais dans le dépôt) : `DATABASE_URL`, `APP_SECRET`, `APP_URL`, `EMAIL_DRIVER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `ADMIN_EMAIL`, `NODE_ENV=production`. Taille : conteneurs Scalingo S (256 Mo), avec `NODE_OPTIONS=--max-old-space-size=256` ; mesure : `node tools/mesure-memoire.mjs` depuis la racine du dépôt (`references/hebergement-hds-2026-11-24.md`, § 4 bis).
+2. Variables d'environnement (valeurs dans la console de la plateforme, jamais dans le dépôt) : `DATABASE_URL`, `APP_SECRET`, `APP_URL`, `EMAIL_DRIVER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `ADMIN_EMAIL`, `NODE_ENV=production`. Taille : conteneurs Scalingo S (256 Mo), avec `NODE_OPTIONS=--max-old-space-size=180` ; mesure : `node tools/mesure-memoire.mjs` depuis la racine du dépôt (`references/hebergement-hds-2026-11-24.md`, § 4 bis).
 3. Première installation : `npm run db:migrate`, puis `npm run db:seed` (sans `--demo`). Le terminal affiche le lien d'activation de Manon : le lui transmettre par un canal sûr. Elle choisit son mot de passe, puis configure la double authentification.
 4. À chaque mise à jour : `npm run db:migrate` avant de démarrer la nouvelle version.
 5. Domaine : `espace.<domaine>` en HTTPS ; dans Brevo, domaine d'envoi vérifié (SPF, DKIM).

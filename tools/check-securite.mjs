@@ -95,11 +95,12 @@ try {
   const memeIp = await Promise.all(Array.from({ length: 30 }, (_, i) => login(`inconnue${i}@exemple.fr`, "x", 200)));
   check(memeIp.filter(r => r.texte.includes("Trop d'essais")).length === 10, "mot de passe : 20 essais au plus par adresse internet, comptes différents compris");
   // Mot de passe oublié : même réponse, et un seul email pour le compte réel
+  await db.query("delete from auth_tokens where kind = 'reinitialisation'"); // sinon la pause de 2 minutes entre deux liens bloque l'envoi
   const avant = (await un("select count(*)::int n from email_outbox")).n;
   const oubli = await Promise.all([manonMail, "personne@exemple.fr"].map((email, i) => post("forgotPassword", { email }, { entetes: ip(210 + i) })));
   await new Promise(r => setTimeout(r, 800));
   const texteOubli = oubli.map(r => r.texte.match(/"ok":"([^"]+)"/)?.[1]);
-  check(texteOubli[0] && texteOubli[0] === texteOubli[1] && (await un("select count(*)::int n from email_outbox")).n - avant <= 1, "mot de passe oublié : même réponse pour un compte inconnu");
+  check(texteOubli[0] && texteOubli[0] === texteOubli[1] && (await un("select count(*)::int n from email_outbox")).n - avant === 1, "mot de passe oublié : même réponse pour un compte inconnu, un seul email envoyé");
   check(!(await db.query("select 1 from rate_limits where key ~ '[@.]' or key !~ '^[a-z-]+:[0-9a-f]{64}$'")).rowCount, "compteurs : des empreintes seulement, ni email ni adresse internet");
 } catch (e) { errors.push(e.stack || String(e)); console.log("ERREUR :", e.stack || e); }
 finally { await arreter(); }
