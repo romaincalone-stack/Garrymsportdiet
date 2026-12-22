@@ -78,6 +78,10 @@ export async function changePlan(_: FormState, form: FormData): Promise<FormStat
   if (!plan) return { error: "Choisissez une offre." };
   const end = endIn || defaultEnd(start, plan);
   if (end && end < start) return { error: "La date de fin précède la date de début." };
+  // Une offre déjà finie, ajoutée après coup, annulerait celle qui a commencé depuis : refusée.
+  if (end && end < today() && await one("select 1 from offers where patient_id = $1 and phase <> 'a_venir' and start_date > $2", [id, end])) {
+    return { error: "Rien n'est changé : cette offre serait déjà terminée, et une offre plus récente a commencé depuis. Vérifiez les dates." };
+  }
   await tx(async c => {
     await c.query("select 1 from profiles where id = $1 for update", [id]); // deux enregistrements en même temps passent l'un après l'autre
     // Une offre préparée et pas encore commencée est remplacée ; une offre commencée à cette date ou après est annulée.

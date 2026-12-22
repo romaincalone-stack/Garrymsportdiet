@@ -65,6 +65,17 @@ try {
   await offre("f1", 5, 90);
   t = await texte(pt, "/espace"); check(t.includes(`Offre Nutrition, à partir du ${fr(5)}`), "première offre à venir : date de début affichée");
 
+  await offre("f1", -10, 60);
+  const passee = await appeler(BASE, `/admin/patientes/${p.id}`, act("changePlan"), { cookie: cAdm, champs: { id: p.id, plan: "suivi", start_date: jour(-40), end_date: jour(-30) } });
+  check(passee.texte.includes("Rien n'est changé") && await le(0) === "f1", "offre passée ajoutée après coup : refusée, l'offre en cours reste ouverte");
+  await appeler(BASE, `/admin/patientes/${p.id}`, act("changePlan"), { cookie: cAdm, champs: { id: p.id, plan: "f1", start_date: jour(-10), end_date: jour(-1) } });
+  check(await le(0) === "" && await le(-1) === "f1", "arrêt anticipé : toujours possible");
+  // Trou entre deux offres : Manon est prévenue ; sans trou, rien à faire
+  const nom2 = `${p.first_name} ${p.last_name}`, fin = async () => (await texte(ad, "/admin")).includes(`${nom2} : `);
+  await offre("decouverte", -28, 2); await ch("f2", 10); const trou = await fin();
+  await offre("decouverte", -28, 2); await ch("f2", 3); const suite = await fin();
+  check(trou && !suite, "« À traiter » : fin d'offre signalée s'il y a un trou avant la suivante, pas sinon");
+
   // ---------- Aperçu : les recettes montrées sont celles qu'on peut ouvrir et garder, même publiées le même jour ----------
   await offre("suivi", -5, null);
   await db.query("update recipes set publish_at = '2026-10-14'");

@@ -19,7 +19,8 @@ export default async function Page() {
     q<{ id: string; first_name: string; last_name: string; plan_code: string; end_date: Date }>(
       `select p.id, p.first_name, p.last_name, o.plan_code, o.end_date from offers o join profiles p on p.id = o.patient_id
         where p.status = 'active' and o.end_date between current_date - 30 and current_date + 14
-          and not exists (select 1 from offers n where n.patient_id = o.patient_id and n.start_date > o.start_date) order by o.end_date`),
+          and not exists (select 1 from offers n where n.patient_id = o.patient_id and n.start_date > o.start_date
+                            and (n.phase <> 'a_venir' or n.start_date = o.end_date + 1)) order by o.end_date`),
     q<{ id: string; first_name: string; last_name: string }>(
       `select id, first_name, last_name from profiles where role = 'patient' and status = 'active' and password_hash is null order by created_at`),
     q<{ id: string; first_name: string; last_name: string; starts_at: Date; location: string }>(
