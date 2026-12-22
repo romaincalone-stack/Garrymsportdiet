@@ -1,4 +1,10 @@
 /* Tokens de BRAND_BRIEF.md (v6.1). Aucune autre couleur, police ou ombre sans mise à jour du brief. */
+/* Polices de secours, affichées pendant que Poppins et Bellefair arrivent : mises à la même largeur (rapport mesuré sur les textes
+   de l'application), pour que le texte ne saute pas ensuite. Sans Times ni Arial (Android), la police du téléphone prend le relais. */
+@font-face { font-family: "Secours titres"; src: local("Times New Roman"), local("Liberation Serif"); size-adjust: 92.9%; ascent-override: 93.6%; descent-override: 29.8%; line-gap-override: 0%; }
+@font-face { font-family: "Secours texte"; font-weight: 400 500; src: local("Arial"), local("Liberation Sans"); size-adjust: 112.1%; ascent-override: 93.6%; descent-override: 31.2%; line-gap-override: 8.9%; }
+@font-face { font-family: "Secours texte"; font-weight: 600; src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arial"); size-adjust: 106.3%; ascent-override: 98.8%; descent-override: 32.9%; line-gap-override: 9.4%; }
+
 :root {
   --blanc: #FFFFFF;
   --vert: #18694B;
@@ -17,8 +23,8 @@
   --app-bar: #0B2E21;
   --app-ink: #F6F9F3;
   --app-ink-2: #B4C7BA;
-  --f-body: "Poppins", system-ui, sans-serif;
-  --f-display: "Bellefair", Georgia, serif;
+  --f-body: "Poppins", "Secours texte", system-ui, sans-serif;
+  --f-display: "Bellefair", "Secours titres", Georgia, serif;
   --r-card: 24px;
   --r-field: 14px;
   --r-pill: 999px;

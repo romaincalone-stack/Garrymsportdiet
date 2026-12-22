@@ -19,4 +19,5 @@ Validés par Romain le 2026-12-22. Un chiffre qui se dégrade se corrige avant d
 | P4 | Rien ne bouge pendant le chargement (CLS) | 0,02 au plus | Même outil |
 
 **Textes et prix** : après un changement voulu, `npm run check:textes -- --accepter`, puis relire `git diff tools/reference-textes.json` avant de le valider.
+**Polices** : la police de secours de l'espace a les mêmes largeurs que la vraie (`globals.css`), sinon le texte saute au chargement. Un changement de police oblige à refaire ces réglages.
 **Photos** : après tout changement dans `site/img/`, `node tools/photos-avif.mjs`, sinon l'ancienne photo reste affichée.
