@@ -1,13 +1,15 @@
-// Droits d'accès : chaque page et chaque action de l'espace refuse les personnes non autorisées (STANDARDS.md, S2).
+// Droits d'accès (STANDARDS.md, S2) et limites d'essais de connexion (S4) :
+// chaque page et chaque action de l'espace refuse les personnes non autorisées ; les essais répétés sont bloqués.
 // Les pages sont lues dans app/, les actions dans la construction : une page ou une action ajoutée est testée sans rien changer ici.
 // Prérequis : PostgreSQL local, espace/.env.local et `cd espace && npm run build`. Usage : npm run check:securite → « NO ERRORS ».
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { demarrer, actions, appeler, app } from "./espace-serveur.mjs";
 
 const errors = [];
 const check = (cond, m) => { if (cond) console.log("ok :", m); else { errors.push(m); console.log("ERREUR :", m); } };
-const { BASE, db, session, arreter } = await demarrer({ base: "garrym_securite", port: 3198 });
+const { BASE, db, env, session, arreter } = await demarrer({ base: "garrym_securite", port: 3198 });
 const un = async (sql, p = []) => (await db.query(sql, p)).rows[0];
 try {
   const manon = (await un("select id from profiles where role = 'admin'")).id;
@@ -55,11 +57,50 @@ try {
 
   // ---------- Ressources d'une autre patiente ----------
   const autre = (await un("select id from profiles where role = 'patient' and id <> $1 limit 1", [patiente])).id, rec = (await un("select id from recipes where status = 'published' limit 1")).id;
-  await db.query("insert into shopping_list_items (patient_id, recipe_id, portions) values ($1, $2, 2)", [autre, rec]);
+  await db.query("insert into shopping_list_items (patient_id, recipe_id, portions) values ($1, $2, 2), ($3, $2, 2)", [autre, rec, patiente]);
   const act = n => acts.find(a => a.nom === n).id;
   await appeler(BASE, "/espace/courses", act("removeFromList"), { cookie: cPat, champs: { recipe: rec, patient_id: autre }, etat: false });
+  check(!(await un("select count(*)::int n from shopping_list_items where patient_id = $1", [patiente])).n, "une patiente retire une recette de sa propre liste");
   await appeler(BASE, "/espace/courses", act("clearList"), { cookie: cPat });
   check((await un("select count(*)::int n from shopping_list_items where patient_id = $1", [autre])).n === 1, "une patiente ne modifie pas la liste d'une autre");
+
+  // ---------- Connexion : essais comptés, même simultanés, et réponses identiques que le compte existe ou non ----------
+  const PASS = "Une phrase facile 2026", ip = n => ({ "x-real-ip": `198.51.100.${n}` });
+  const jeton = async (qui, kind = "reinitialisation") => { const t = crypto.randomBytes(24).toString("base64url"); await db.query("insert into auth_tokens (token_hash, user_id, kind, expires_at) values ($1,$2,$3, now() + interval '1 hour')", [crypto.createHash("sha256").update(t).digest("hex"), qui, kind]); return t; };
+  const secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP", cle = crypto.createHash("sha256").update(env.APP_SECRET).digest(), iv = crypto.randomBytes(12), ch = crypto.createCipheriv("aes-256-gcm", cle, iv), ct = Buffer.concat([ch.update(secret, "utf8"), ch.final()]);
+  await db.query("update profiles set totp_secret_enc = $2, totp_last_step = null where id = $1", [manon, Buffer.concat([iv, ch.getAuthTag(), ct]).toString("base64url")]);
+  const post = (nom, champs, o = {}) => appeler(BASE, "/connexion", act(nom), { champs, ...o });
+  const cookieDe = r => r.cookie?.match(/gm_session=([^;]+)/)?.[1];
+  check((await post("resetPassword", { token: await jeton(manon), password: PASS, confirm: PASS }, { entetes: ip(1) })).versPage === "/admin/securite", "nouveau mot de passe de Manon par le lien");
+  const login = (email, password, n) => post("login", { email, password }, { entetes: ip(n) });
+  const manonMail = (await un("select email from profiles where id = $1", [manon])).email;
+  const c1 = cookieDe(await login(manonMail, PASS, 2));
+  // 40 codes faux d'un coup : 5 comptés, le reste bloqué
+  const code = (c, v, n) => post("verifySecondFactor", { code: v }, { cookie: c, entetes: ip(n) });
+  const totp = (d = 0) => { const k = Buffer.alloc(8); k.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + d)); const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; let b = 0, v = 0; const o = []; for (const x of secret) { v = (v << 5) | A.indexOf(x); b += 5; if (b >= 8) { o.push((v >>> (b - 8)) & 255); b -= 8; } } const h = crypto.createHmac("sha1", Buffer.from(o)).update(k).digest(), i = h[19] & 15; return String((h.readUInt32BE(i) & 0x7fffffff) % 1e6).padStart(6, "0"); };
+  const faux = () => { const bons = [-2, -1, 0, 1, 2].map(totp); let v; do v = String(crypto.randomInt(1e6)).padStart(6, "0"); while (bons.includes(v)); return v; };
+  const rafale = await Promise.all(Array.from({ length: 40 }, (_, i) => code(c1, faux(), 10 + i)));
+  check(rafale.filter(r => r.texte.includes("Code incorrect")).length === 5 && rafale.filter(r => r.texte.includes("Trop d'essais")).length === 35, "code : 40 essais simultanés, 5 vérifiés et 35 bloqués");
+  const c2 = cookieDe(await login(manonMail, PASS, 3));
+  check((await code(c2, totp(), 60)).texte.includes("Trop d'essais"), "code : ressaisir le mot de passe ne redonne pas d'essais");
+  await db.query("update profiles set locked_until = now() - interval '1 minute' where id = $1", [manon]);
+  const bon = totp(), deux = await Promise.all([code(c2, bon, 61), code(c2, bon, 62)]);
+  check(deux.filter(r => r.versPage === "/admin").length === 1, "code : le même code envoyé deux fois au même instant ne sert qu'une fois");
+  // Mot de passe : compte réel et compte inconnu, réponses comparées essai par essai
+  const suite = async email => { const o = []; for (let i = 0; i < 7; i++) o.push((await login(email, "faux mot de passe", 100 + i)).texte.match(/"error":"([^"]+)"/)?.[1]); return o; };
+  const reel = await suite(manonMail), inconnu = await suite("personne@exemple.fr");
+  check(reel.join() === inconnu.join() && reel[4].includes("incorrect") && reel[5].includes("Trop d'essais"), "mot de passe : bloqué après 5 essais, réponses identiques pour un compte inconnu");
+  check((await login(manonMail, PASS, 120)).texte.includes("Trop d'essais"), "mot de passe : blocage valable depuis une autre adresse");
+  check((await post("resetPassword", { token: await jeton(manon), password: PASS, confirm: PASS }, { entetes: ip(121) })).versPage && cookieDe(await login(manonMail, PASS, 122)), "mot de passe : un nouveau mot de passe débloque la connexion");
+  const memeIp = await Promise.all(Array.from({ length: 30 }, (_, i) => login(`inconnue${i}@exemple.fr`, "x", 200)));
+  check(memeIp.filter(r => r.texte.includes("Trop d'essais")).length === 10, "mot de passe : 20 essais au plus par adresse internet, comptes différents compris");
+  // Mot de passe oublié : même réponse, et un seul email pour le compte réel
+  const avant = (await un("select count(*)::int n from email_outbox")).n;
+  const oubli = await Promise.all([manonMail, "personne@exemple.fr"].map((email, i) => post("forgotPassword", { email }, { entetes: ip(210 + i) })));
+  await new Promise(r => setTimeout(r, 800));
+  const texteOubli = oubli.map(r => r.texte.match(/"ok":"([^"]+)"/)?.[1]);
+  check(texteOubli[0] && texteOubli[0] === texteOubli[1] && (await un("select count(*)::int n from email_outbox")).n - avant <= 1, "mot de passe oublié : même réponse pour un compte inconnu");
+  check(!(await db.query("select 1 from rate_limits where key ~ '[@.]' or key !~ '^[a-z-]+:[0-9a-f]{64}$'")).rowCount, "compteurs : des empreintes seulement, ni email ni adresse internet");
 } catch (e) { errors.push(e.stack || String(e)); console.log("ERREUR :", e.stack || e); }
 finally { await arreter(); }
 console.log(errors.length ? `${errors.length} ERREUR(S)` : "NO ERRORS");

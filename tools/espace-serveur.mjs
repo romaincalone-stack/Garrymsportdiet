@@ -48,7 +48,7 @@ export async function appeler(BASE, page, id, { cookie, champs, etat = true, ent
   if (cookie) headers.cookie = `gm_session=${cookie}`;
   if (champs) {
     body = new FormData();
-    for (const [k, v] of Object.entries(champs)) body.append(`1_${k}`, v);
+    for (const [k, v] of Object.entries(champs)) body.append(`_1_${k}`, v);
     body.append("0", etat ? '["$undefined","$K1"]' : '["$K1"]');
   } else headers["content-type"] = "text/plain;charset=UTF-8";
   const r = await fetch(BASE + page, { method: "POST", headers, body, redirect: "manual" });
