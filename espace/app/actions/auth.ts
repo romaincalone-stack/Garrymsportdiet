@@ -3,10 +3,10 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { q, one, tx } from "@/lib/db";
 import { hashPassword, verifyPassword, passwordProblem, sha256, newToken, totpStep, decrypt } from "@/lib/crypto";
-import { createSession, readSession, markSecondFactor, destroySession, destroyAllSessions } from "@/lib/session";
+import { createSession, readSession, markSecondFactor, destroySession, destroyAllSessions, revokeLinks } from "@/lib/session";
 import { audit, appSecret } from "@/lib/auth";
 import { overLimit, overIpLimit, clearLimit } from "@/lib/limits";
-import { sendEmail, resetEmail } from "@/lib/email";
+import { trySendEmail, resetEmail } from "@/lib/email";
 import type { FormState } from "@/components/state-form";
 
 const MAX_FAILS = 5, LOCK_MIN = 15;
@@ -95,6 +95,7 @@ async function usePasswordToken(form: FormData, kind: "invitation" | "reinitiali
   });
   if (!user) return expired;
   await clearLimit("connexion", user.email.toLowerCase());
+  await revokeLinks(user.id);
   await destroyAllSessions(user.id);
   await audit(user.id, kind === "invitation" ? "activation" : "reinitialisation", "compte", user.id);
   await createSession(user.id, user.role);
@@ -115,7 +116,8 @@ export async function forgotPassword(_: FormState, form: FormData): Promise<Form
     const t = newToken();
     await q("insert into auth_tokens (token_hash, user_id, kind, expires_at) values ($1, $2, 'reinitialisation', now() + interval '1 hour')", [sha256(t), u.id]);
     const m = resetEmail(u.first_name, t);
-    await sendEmail(u.email, m.subject, m.body);
+    // Email non parti : le lien est effacé, pour qu'un nouvel essai en renvoie un tout de suite.
+    if (!await trySendEmail(u.email, m.subject, m.body)) await q("delete from auth_tokens where token_hash = $1", [sha256(t)]);
   });
   return done;
 }

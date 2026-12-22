@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { isUuid } from "@/lib/format";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { one, q } from "@/lib/db";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Recette" };
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cree?: string }> }) {
   await requireAdmin();
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  if (!isUuid(id)) notFound();
   const r = await one<RecipeValues & { slug: string }>("select * from recipes where id = $1", [id]);
   if (!r) notFound();
   const [ingr, steps] = await Promise.all([

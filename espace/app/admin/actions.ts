@@ -4,24 +4,23 @@ import { redirect } from "next/navigation";
 import { q, one, tx } from "@/lib/db";
 import { requireAdmin, audit, appSecret } from "@/lib/auth";
 import { newToken, sha256, newTotpSecret, totpStep, encrypt, decrypt, hashPassword, verifyPassword, passwordProblem } from "@/lib/crypto";
-import { markSecondFactor, destroyAllSessions } from "@/lib/session";
-import { sendEmail, invitationEmail } from "@/lib/email";
-import { slugify, MEALS, DIFFICULTY, LOCATIONS } from "@/lib/format";
+import { markSecondFactor, destroyAllSessions, revokeLinks } from "@/lib/session";
+import { trySendEmail, invitationEmail } from "@/lib/email";
+import { isDate, isUuid, slugify, MEALS, DIFFICULTY, LOCATIONS } from "@/lib/format";
 import type { FormState } from "@/components/state-form";
 
 // Back-office : chaque action exige Manon connectée avec sa double authentification, et laisse une trace (audit_log).
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => { const v = str(f, k).replace(",", "."); return v === "" ? null : Number(v); };
-const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
-const isUuid = (s: string) => /^[0-9a-f-]{36}$/.test(s);
 
 // ---------- Patientes ----------
-async function invite(userId: string, firstName: string, email: string) {
-  await q("update auth_tokens set used_at = now() where user_id = $1 and kind = 'invitation' and used_at is null", [userId]);
+/** Envoie une invitation (les liens précédents ne marchent plus). Renvoie false si l'email n'est pas parti : Manon peut le renvoyer. */
+async function invite(userId: string, firstName: string, email: string): Promise<boolean> {
+  await revokeLinks(userId);
   const t = newToken();
   await q("insert into auth_tokens (token_hash, user_id, kind, expires_at) values ($1, $2, 'invitation', now() + interval '7 days')", [sha256(t), userId]);
   const m = invitationEmail(firstName, t);
-  await sendEmail(email, m.subject, m.body);
+  return trySendEmail(email, m.subject, m.body);
 }
 
 function defaultEnd(start: string, plan: { billing_unit: string; commitment_months: number | null; upfront_months: number | null }) {
@@ -50,8 +49,9 @@ export async function createPatient(_: FormState, form: FormData): Promise<FormS
     return p.id;
   });
   await audit(me.id, "creation", "patiente", id);
-  if (form.get("send") === "on") { await invite(id, first, email); await audit(me.id, "invitation", "patiente", id); }
-  redirect(`/admin/patientes/${id}?cree=1`);
+  let sent = true;
+  if (form.get("send") === "on") { sent = await invite(id, first, email); if (sent) await audit(me.id, "invitation", "patiente", id); }
+  redirect(`/admin/patientes/${id}?cree=1${sent ? "" : "&email=0"}`);
 }
 
 export async function updatePatient(_: FormState, form: FormData): Promise<FormState> {
@@ -59,10 +59,17 @@ export async function updatePatient(_: FormState, form: FormData): Promise<FormS
   const id = str(form, "id"), first = str(form, "first_name"), last = str(form, "last_name"), email = str(form, "email").toLowerCase(), phone = str(form, "phone");
   if (!isUuid(id) || !first || !last || !email.includes("@")) return { error: "Vérifiez le prénom, le nom et l'email." };
   if (await one("select 1 from profiles where lower(email) = $1 and id <> $2", [email, id])) return { error: "Cette adresse est déjà utilisée par un autre compte." };
+  const before = await one<{ email: string; activated: boolean }>("select email, password_hash is not null activated from profiles where id = $1 and role = 'patient'", [id]);
+  if (!before) return { error: "Patiente inconnue." };
   await q("update profiles set first_name = $2, last_name = $3, email = $4, phone = $5 where id = $1 and role = 'patient'", [id, first, last, email, phone || null]);
+  // Nouvelle adresse : ce qui a été envoyé à l'ancienne ne doit plus rien ouvrir.
+  const moved = before.email.toLowerCase() !== email;
+  if (moved) { await revokeLinks(id); await destroyAllSessions(id); }
   await audit(me.id, "modification", "patiente", id);
   revalidatePath(`/admin/patientes/${id}`);
-  return { ok: "Coordonnées enregistrées." };
+  return { ok: !moved ? "Coordonnées enregistrées." : before.activated
+    ? "Coordonnées enregistrées. L'email a changé : la patiente devra se reconnecter avec la nouvelle adresse."
+    : "Coordonnées enregistrées. L'email a changé : l'ancien lien ne marche plus, renvoyez l'invitation." };
 }
 
 export async function changePlan(_: FormState, form: FormData): Promise<FormState> {
@@ -111,11 +118,12 @@ function parisToUtc(date: string, time: string): Date {
 export async function resendInvitation(form: FormData) {
   const me = await requireAdmin();
   const id = str(form, "id");
+  if (!isUuid(id)) throw new Error("Demande invalide.");
   const p = await one<{ first_name: string; email: string }>("select first_name, email from profiles where id = $1 and role = 'patient' and status = 'active'", [id]);
   if (!p) throw new Error("Patiente introuvable ou inactive.");
-  await invite(id, p.first_name, p.email);
-  await audit(me.id, "invitation", "patiente", id);
-  redirect(`/admin/patientes/${id}?invitation=1`);
+  const sent = await invite(id, p.first_name, p.email);
+  if (sent) await audit(me.id, "invitation", "patiente", id);
+  redirect(`/admin/patientes/${id}?${sent ? "invitation=1" : "email=0"}`);
 }
 
 export async function setStatus(form: FormData) {
@@ -308,6 +316,7 @@ export async function changeAdminPassword(_: FormState, form: FormData): Promise
   if (problem) return { error: problem };
   if (next !== String(form.get("confirm") ?? "")) return { error: "Les deux mots de passe ne sont pas identiques." };
   await q("update profiles set password_hash = $2 where id = $1", [me.id, await hashPassword(next)]);
+  await revokeLinks(me.id);
   await destroyAllSessions(me.id, me.token_hash);
   await audit(me.id, "mot_de_passe", "compte", me.id);
   return { ok: "Mot de passe modifié." };

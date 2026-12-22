@@ -39,6 +39,11 @@ export async function destroySession() {
   jar.delete(COOKIE);
 }
 
+/** Annule les liens encore valables d'un compte (invitation, nouveau mot de passe). */
+export async function revokeLinks(userId: string) {
+  await q("update auth_tokens set used_at = now() where user_id = $1 and used_at is null", [userId]);
+}
+
 /** Déconnecte un compte partout (changement de mot de passe, suspension). */
 export async function destroyAllSessions(userId: string, exceptHash?: string) {
   await q("delete from sessions where user_id = $1 and token_hash <> coalesce($2, '')", [userId, exceptHash ?? null]);

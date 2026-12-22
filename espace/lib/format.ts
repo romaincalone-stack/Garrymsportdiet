@@ -4,6 +4,9 @@ export const frDate = (d: Date | string, opts: Intl.DateTimeFormatOptions = { da
   new Date(d).toLocaleDateString("fr-FR", { timeZone: TZ, ...opts });
 export const frDateTime = (d: Date | string) =>
   new Date(d).toLocaleString("fr-FR", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+export const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s);
+/** Date « AAAA-MM-JJ » qui existe vraiment (le 31 février est refusé). */
+export const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && new Date(`${s}T00:00:00Z`).toJSON()?.slice(0, 10) === s;
 export const eur = (cents: number) => (cents / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: cents % 100 ? 2 : 0 });
 export const daysUntil = (d: Date | string) => Math.ceil((new Date(d).getTime() - Date.now()) / 86_400_000);
 

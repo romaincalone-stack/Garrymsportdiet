@@ -4,12 +4,14 @@ import { q, one } from "@/lib/db";
 import { requirePatient, audit } from "@/lib/auth";
 import { patientAccess } from "@/lib/data";
 import { hashPassword, verifyPassword, passwordProblem } from "@/lib/crypto";
-import { destroyAllSessions } from "@/lib/session";
+import { destroyAllSessions, revokeLinks } from "@/lib/session";
+import { isUuid } from "@/lib/format";
 import type { FormState } from "@/components/state-form";
 
 // Chaque action vérifie la session et le droit d'accès : elles sont joignables par une requête directe.
 
 async function recipeFor(patientId: string, recipeId: string) {
+  if (!isUuid(recipeId)) throw new Error("Recette non disponible.");
   const access = await patientAccess(patientId);
   const r = await one<{ id: string; preview: boolean }>(
     `select r.id, r.id in (select id from recipes where status = 'published' and publish_at <= now() order by publish_at desc limit 3) preview
@@ -29,7 +31,7 @@ export async function toggleFavorite(form: FormData) {
 export async function addToList(form: FormData) {
   const u = await requirePatient();
   const r = await recipeFor(u.id, String(form.get("recipe")));
-  const portions = Math.min(12, Math.max(1, Number(form.get("portions")) || 1));
+  const portions = Math.min(12, Math.max(1, Math.round(Number(form.get("portions"))) || 1));
   await q(`insert into shopping_list_items (patient_id, recipe_id, portions) values ($1, $2, $3)
            on conflict (patient_id, recipe_id) do update set portions = excluded.portions`, [u.id, r.id, portions]);
   revalidatePath("/espace", "layout");
@@ -37,7 +39,9 @@ export async function addToList(form: FormData) {
 
 export async function removeFromList(form: FormData) {
   const u = await requirePatient();
-  await q("delete from shopping_list_items where patient_id = $1 and recipe_id = $2", [u.id, String(form.get("recipe"))]);
+  const recipe = String(form.get("recipe"));
+  if (!isUuid(recipe)) return;
+  await q("delete from shopping_list_items where patient_id = $1 and recipe_id = $2", [u.id, recipe]);
   revalidatePath("/espace", "layout");
 }
 
@@ -67,6 +71,7 @@ export async function changePassword(_: FormState, form: FormData): Promise<Form
   if (problem) return { error: problem };
   if (next !== confirm) return { error: "Les deux mots de passe ne sont pas identiques." };
   await q("update profiles set password_hash = $2 where id = $1", [u.id, await hashPassword(next)]);
+  await revokeLinks(u.id);
   await destroyAllSessions(u.id, u.token_hash);
   await audit(u.id, "mot_de_passe", "compte", u.id);
   return { ok: "Mot de passe modifié. Vos autres appareils sont déconnectés." };

@@ -19,7 +19,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   if (!r) notFound();
   if (!access.can("recettes") && !r.preview) return (<><p><Link href="/espace/recettes">← Recettes</Link></p><h1>{r.title}</h1><Locked what="Cette recette" plan={access.unlock("recettes")} /></>);
 
-  const portions = Math.min(12, Math.max(1, Number(sp.portions) || r.in_list || r.base_portions));
+  const portions = Math.min(12, Math.max(1, Math.round(Number(sp.portions)) || r.in_list || r.base_portions));
   const macro = (label: string, v: string | null, unit: string) => v == null ? null : <div><b>{Math.round(Number(v))}{unit}</b><span className="muted">{label}</span></div>;
 
   return (

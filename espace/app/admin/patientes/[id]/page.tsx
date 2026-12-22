@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { one, q } from "@/lib/db";
 import { getPlans, getSettings } from "@/lib/data";
-import { frDate, frDateTime, LOCATIONS, STATUS } from "@/lib/format";
+import { frDate, frDateTime, isUuid, LOCATIONS, STATUS } from "@/lib/format";
 import { StateForm } from "@/components/state-form";
 import { Field, Select } from "@/components/ui";
 import { Submit } from "@/components/submit";
@@ -20,10 +20,10 @@ const paris = (d: Date) => {
 };
 const iso = (d: Date | null) => d ? new Date(d).toISOString().slice(0, 10) : "";
 
-export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cree?: string; invitation?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cree?: string; invitation?: string; email?: string }> }) {
   await requireAdmin();
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  if (!isUuid(id)) notFound();
   const p = await one<{ id: string; first_name: string; last_name: string; email: string; phone: string | null; status: string; activated: boolean; created_at: Date; last_seen_at: Date | null }>(
     "select id, first_name, last_name, email, phone, status, password_hash is not null activated, created_at, last_seen_at from profiles where id = $1 and role = 'patient'", [id]);
   if (!p) notFound();
@@ -41,7 +41,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <>
       <p><Link href="/admin/patientes">← Patientes</Link></p>
       <h1>{p.first_name} {p.last_name}</h1>
-      {sp.cree && <p className="ok" role="status">Compte créé.{p.activated ? "" : " L'invitation part par email si vous l'avez cochée."}</p>}
+      {sp.email === "0" && <p className="error" role="alert">L&apos;email d&apos;invitation n&apos;est pas parti (service d&apos;envoi en panne). Le compte est bien enregistré : touchez « Renvoyer l&apos;invitation » plus bas dans quelques minutes.</p>}
+      {sp.cree && sp.email !== "0" && <p className="ok" role="status">Compte créé.{p.activated ? "" : " L'invitation part par email si vous l'avez cochée."}</p>}
       {sp.invitation && <p className="ok" role="status">Invitation renvoyée (lien valable 7 jours ; l&apos;ancien lien ne marche plus).</p>}
       <p className="muted">{STATUS[p.status]} · {p.activated ? (p.last_seen_at ? `dernière visite le ${frDate(p.last_seen_at)}` : "espace activé") : "invitation en attente"} · créée le {frDate(p.created_at)}</p>
 
